@@ -1,5 +1,5 @@
 // Запуск без интернета: страница, Firebase, шрифты и картинки берутся из памяти телефона
-const V = "e1d01f5dde", CORE = "core-" + V, IMG = "img-1", HOME = new URL("./", self.location).href;
+const V = "e0c1eb851b", CORE = "core-" + V, IMG = "img-1", HOME = new URL("./", self.location).href;
 const CDN = ["app", "auth", "firestore"].map(m => `https://www.gstatic.com/firebasejs/10.12.5/firebase-${m}.js`);
 const FONTS = "https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@700;800&family=Sofia+Sans:wght@400;600;700&display=swap", XLSX = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";
 
@@ -17,7 +17,7 @@ self.addEventListener("install", e => e.waitUntil((async () => {
   const c = await caches.open(CORE);
   // без страницы и Firebase запуска не будет: если не скачались, остаётся прошлая рабочая версия
   await Promise.all([put(c, HOME, HOME + "?v=" + V), ...CDN.map(u => put(c, u))]);
-  await Promise.allSettled([fonts(c), put(c, XLSX), ...["manifest.webmanifest", "icon-192.png", "icon-180.png"].map(u => put(c, HOME + u))]);
+  await Promise.allSettled([fonts(c), put(c, XLSX), ...["manifest.webmanifest", "gorilla.jpg", "icon-192.png", "icon-180.png"].map(u => put(c, HOME + u))]);
   await self.skipWaiting();
 })()));
 self.addEventListener("activate", e => e.waitUntil((async () => {
