@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#191512"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Трекер">
+<title>Трекер</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@700;800&family=Sofia+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--r1:#8f3005;--r2:#c9470e;--s1:#57290f;--s2:#ffc3a3;--bg:#191512;--pan:#2a231e;--line:#41362e;--fg:#fff4e8;--mut:#b9a99b;--or:#ff6b2c;--ink:#1d0c03;--bad:#ff9d8a;color-scheme:dark}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--fg);font:400 17px/1.35 "Sofia Sans",system-ui,sans-serif;max-width:430px;margin:auto;height:100dvh;overflow:hidden;position:relative;font-variant-numeric:tabular-nums}
+button,input,textarea,select{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer;min-height:48px;padding:0}
+:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
+.pane{height:100dvh;overflow-y:auto;display:flex;flex-direction:column;padding:max(18px,env(safe-area-inset-top)) 20px 24px;scrollbar-width:none}.pane.n{padding-bottom:104px}
+.big,.num,#clock,.mid{font-family:"Sofia Sans Extra Condensed",sans-serif;font-weight:800;line-height:.86}.big{font-size:88px;letter-spacing:-.01em}.mid{font-size:50px;line-height:.95}.num{font-size:132px;line-height:.82}.num.s{font-size:96px}
+.m{color:var(--mut)}.o{color:var(--or)}.sp{flex:1}h2{font-size:21px;font-weight:700;margin:30px 0 6px}.ln{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.cta{background:var(--or);color:var(--ink);font-weight:700;font-size:21px;border-radius:20px;min-height:72px;width:100%;flex:none;transition:transform .12s}.cta:active{transform:scale(.97)}
+.gh{background:var(--pan);font-weight:600;border-radius:16px;min-height:54px;padding:0 18px}.gh.w{width:100%}.sm{min-height:48px;border-radius:24px;padding:0 16px}
+.r{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;text-align:left;padding:13px 0;border-top:1px solid var(--line);min-height:56px}.r b{font-weight:600}.r .m{font-size:15px}.r>span:last-child{text-align:right;flex:none}
+.av{width:48px;height:48px;border-radius:50%;background:var(--pan);font-weight:700;color:var(--or)}
+.pips{display:flex;gap:6px}.pips>*{flex:1;height:8px;min-height:0;border-radius:4px;background:var(--line)}.pips .d{background:var(--or)}.pips .c{background:var(--fg)}
+.sets{display:flex;gap:6px;margin:14px 0}.sets button{flex:1;border-radius:14px;background:var(--pan);font-size:15px;color:var(--mut);font-weight:600}.sets .d{background:var(--s1);color:var(--s2)}.sets .c{box-shadow:inset 0 0 0 2px var(--fg);color:var(--fg)}
+.st{display:grid;grid-template-columns:76px 1fr 76px;align-items:center;text-align:center}.st button{height:76px;border-radius:38px;background:var(--pan);font-size:34px}.st button:active{background:var(--line)}
+.exh{display:flex;gap:14px;align-items:center;margin-top:8px;width:100%;text-align:left}.th{width:72px;height:72px;border-radius:16px;object-fit:cover;background:#fff;flex:none}.exh b{font-size:25px;line-height:1.08;font-weight:700}
+.pane.rest{background:var(--r1);position:relative;overflow:hidden}.pane.rest .m{color:#ffe0cf}#fill{position:absolute;inset:0;background:var(--r2);transform-origin:bottom}.pane.rest>*:not(#fill){position:relative}#clock{font-size:196px;line-height:.8;text-align:center}.feel{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 12px}.feel button,.two button{background:#1d0c0366;border-radius:16px;min-height:60px;font-weight:700}.feel .on,.two .w{background:var(--fg);color:var(--ink)}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two button{min-height:70px;border-radius:20px}
+nav{position:absolute;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--line);display:flex;padding:6px 8px max(8px,env(safe-area-inset-bottom))}nav button{flex:1;height:56px;font-weight:600;font-size:15px;color:var(--mut);border-radius:16px}nav .on{color:var(--ink);background:var(--or)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.cal button{height:46px;min-height:46px;border-radius:14px;font-weight:600}.cal .t{background:var(--s1);color:var(--s2)}.cal .now{box-shadow:inset 0 0 0 2px var(--mut)}.cal .on{background:var(--or);color:var(--ink)}.cal span{font-size:14px;color:var(--mut);padding:6px 0}
+.seg{display:flex;background:var(--pan);border-radius:18px;padding:4px;margin:16px 0 20px}.seg button{flex:1;border-radius:14px;font-weight:600;color:var(--mut)}.seg .on{background:var(--fg);color:var(--ink)}
+svg{width:100%;display:block;overflow:visible}svg text{font:600 13px "Sofia Sans",sans-serif;fill:var(--mut)}
+dialog{border:0;background:var(--pan);color:var(--fg);border-radius:28px 28px 0 0;width:100%;max-width:430px;max-height:88dvh;margin:auto auto 0;padding:24px 20px max(24px,env(safe-area-inset-bottom));overflow-y:auto}dialog:focus{outline:none}dialog::backdrop{background:#000000a6}dialog .gh{background:var(--line)}dialog[open]{animation:up .22s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{transform:translateY(40px);opacity:0}}
+label{display:block;font-size:15px;color:var(--mut);margin:14px 0 6px}input,textarea,select{width:100%;background:var(--bg);border:1px solid #6b5a4d;border-radius:16px;min-height:56px;padding:14px 16px;font-size:18px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.tg{width:58px;height:34px;min-height:34px;border-radius:17px;background:var(--line);position:relative;flex:none}.tg::after{content:"";position:absolute;width:26px;height:26px;border-radius:50%;background:var(--fg);top:4px;left:4px;transition:transform .15s}.tg.on{background:var(--or)}.tg.on::after{transform:translateX(24px)}
+#toast{position:absolute;left:16px;right:16px;bottom:88px;background:var(--fg);color:var(--ink);border-radius:18px;padding:4px 8px 4px 18px;display:none;align-items:center;justify-content:space-between;font-weight:600}#toast.on{display:flex}#toast button{color:var(--r1);font-weight:700;padding:0 12px}
+.ph{width:100%;border-radius:20px;background:#fff;max-height:46dvh;object-fit:contain;margin:14px 0}
+@media(max-height:700px){.num{font-size:104px}.num.s{font-size:76px}.st button{height:64px}#clock{font-size:160px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.pane{touch-action:pan-y}#toast.up{bottom:auto;top:max(12px,env(safe-area-inset-top))}.sets button{min-width:46px}.sets .d{min-width:max-content;padding:0 5px}.fin{display:grid;grid-template-columns:104px 1fr;gap:8px}.fin .gh{padding:0 10px;line-height:1.15;border-radius:20px}.sets .add{flex:0 0 42px;min-width:42px;font-size:22px;background:none;border:1.5px dashed var(--line);color:var(--fg)}.sets .l{background:none;box-shadow:inset 0 0 0 1.5px var(--s1)}.sets .l.c{box-shadow:inset 0 0 0 2px var(--fg)}
+.pick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}.pick button{min-height:64px;border-radius:18px;background:var(--line);font-size:24px;font-weight:700}.again{background:#1d0c0366;border-radius:20px;min-height:56px;padding:8px 16px;font-weight:600;margin-bottom:8px}.pane>:not(.sp){flex-shrink:0}.ghost{position:absolute;inset:0;background:var(--bg)}nav{z-index:2}#toast{z-index:3}#cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+.hr{display:flex;align-items:center;gap:10px;flex:none}.net{font-size:14px;font-weight:600;color:var(--mut)}.net.off{color:var(--or)}.rest .net{color:var(--fg)}
+.mv{display:flex;background:var(--pan);border-radius:24px;flex:none}.mv button{width:44px;font-size:18px;font-weight:700}.mv button:disabled{opacity:.3}
+.prev{text-align:center;margin:12px 0;font-size:16px}.prev div{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px;margin-top:2px;color:var(--mut)}.prev .on{color:var(--fg);font-weight:700}
+[data-theme=pink]{--or:#ff7ab8;--r1:#7d1a4c;--r2:#b32a6e;--s1:#57203b;--s2:#ffc2de;--bg:#1a1217;--pan:#2d2029;--line:#46333f}
+.st .tap{all:unset;cursor:pointer;display:block}.st .tap:focus-visible{outline:3px solid var(--fg);border-radius:20px}.tap .num{display:block;margin-bottom:4px}
+.cl,.cl1{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.cl1{-webkit-line-clamp:1}.sets{flex-wrap:wrap}.r b{overflow-wrap:anywhere}button:disabled{opacity:.6}
+</style></head><body>
+<main id="v" class="pane"></main><nav id="nav"></nav><div id="toast" role="status"><span></span><button data-a="undo">Отменить</button></div><dialog id="dlg" tabindex="-1"></dialog>
+<script type="module">
+// ?demo - примерные данные в памяти, без входа и без обращения к базе
+const DEMO = new URLSearchParams(location.search).has("demo");
+const CDN = "https://www.gstatic.com/firebasejs/10.12.5/firebase-";
+const { initializeApp, getAuth, signInWithEmailAndPassword, signOut, setPersistence, browserLocalPersistence, onAuthStateChanged, getFirestore, doc, getDoc, getDocFromCache, setDoc, collection, getDocs, getDocsFromCache, deleteDoc, deleteField, writeBatch, waitForPendingWrites, enableMultiTabIndexedDbPersistence, enableIndexedDbPersistence } =
+  DEMO ? demoApi() : Object.assign({}, ...await Promise.all(["app", "auth", "firestore"].map(m => import(`${CDN}${m}.js`))));
+
+const fb = initializeApp({
+  apiKey: "AIzaSyCDV7oyY707TGZpaaBbKfgZvpAJ8mZ8QdM",
+  authDomain: "workout-tracker-95212121.firebaseapp.com",
+  projectId: "workout-tracker-95212121",
+  storageBucket: "workout-tracker-95212121.firebasestorage.app",
+  messagingSenderId: "105737690348",
+  appId: "1:105737690348:web:d9938bca38e0ab4eab59c9"
+});
+const auth = getAuth(fb), db = getFirestore(fb);
+enableMultiTabIndexedDbPersistence(db).catch(() => enableIndexedDbPersistence(db)).catch(e => console.warn("offline cache:", e));
+
+const NICKS = { gorilla: "gorilla@app.local", miu_miu: "girl@app.local" };
+const ADMIN = "TJ4cLJ0pVgb0dkh2R6IDdDS8k6F2", SOFA = "8Jbaay5imHYxRfEuL7hpRVIKAhW2";
+
+// ---------- мелочи ----------
+const $ = s => document.querySelector(s), V = $("#v"), D = $("#dlg");
+const f = n => String(Math.round(n * 100) / 100).replace(".", ",");
+const ru = n => Math.round(n).toLocaleString("ru");
+const num = s => { const t = String(s ?? "").trim().replace(",", "."); const n = t === "" ? NaN : Number(t); return Number.isFinite(n) && n >= 0 ? n : null; };
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const copy = x => JSON.parse(JSON.stringify(x));
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const today = () => iso(new Date());
+const days = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+const MG = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
+const MN = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"];
+const WD = ["Воскресенье", "Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота"];
+const dt = d => +d.slice(8) + " " + MG[d.slice(5, 7) - 1] + (d.slice(0, 4) == today().slice(0, 4) ? "" : " " + d.slice(0, 4));
+const pl = (n, a, b, c) => { const k = n % 100, q = n % 10; return n + " " + (k > 10 && k < 15 ? c : q == 1 ? a : q > 1 && q < 5 ? b : c); };
+const podh = n => pl(n, "подход", "подхода", "подходов");
+const isUrl = u => /^https?:\/\//i.test(String(u || "").trim());
+const hasVideo = e => isUrl(e.video) && !/^https:\/\/drive\.google\.com\/?$/.test(e.video.trim());
+const pic = e => isUrl(e.photo) ? e.photo : isUrl(e.machine) ? e.machine : "";
+const title = t => `<h1 class="big" style="font-size:${t.length > 14 ? 52 : t.length > 9 ? 66 : 88}px;overflow-wrap:anywhere;margin:10px 0 12px">${esc(t)}</h1>`;
+// «3–4×6–10 | 8» -> подходов 4, повторы «6–10», для подстановки 6
+function scheme(s) {
+  const m = String(s || "").match(/(\d+)(?:\s*[–-]\s*(\d+))?\s*[×xх*]\s*(\d+(?:\s*[–-]\s*\d+)?|max|макс)?/i);
+  return { s: m ? Math.min(12, +(m[2] || m[1])) : 3, reps: m?.[3] || "", r: parseInt(m?.[3]) || 10 };
+}
+
+// ---------- состояние ----------
+const fresh = () => ({ nick: "", prog: {}, notes: {}, notesAt: null, hist: [], body: {}, cur: null, subs: {}, ed: { who: "me", uid: "", prog: null, subs: {} }, seg: "Сила", ex: "", day: "", m: today().slice(0, 7), sel: null, wk: null, fin: null, set: { goal: 3, rest: 90, snd: true, vib: true } });
+let S = fresh(), user = null, view = "boot", timer, end = 0, len = 90, undoFn, toastT, busy = false, loadNo = 0, audio, wake;
+const isAdmin = () => DEMO || user?.uid === ADMIN;
+
+const ls = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+  set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { console.warn(e); return false; } }
+};
+const draftKey = () => `wt_draft_${user.uid}`, pendKey = u => `wt_pending_${u}`, setKey = () => `wt_settings_${user.uid}`;
+
+// ---------- запись в базу ----------
+// Офлайн Firestore не отвечает, пока нет сети, но запись уже в локальной очереди: не ждём.
+async function commit(p, ms = 5000) {
+  p.catch(e => console.warn("write rejected:", e)); track(p);
+  if (!navigator.onLine) return "queued";
+  return Promise.race([p.then(() => "ok"), new Promise(r => setTimeout(r, ms, "queued"))]);
+}
+const flying = new Set();
+function track(p) { flying.add(p); const end = () => { flying.delete(p); net(); }; p.then(end, end); setTimeout(net, 400); return p; }
+const netText = () => !navigator.onLine ? "Нет сети" : flying.size ? "Синхронизация" : "";
+function net() { document.querySelectorAll(".net").forEach(e => { e.textContent = netText(); e.classList.toggle("off", !navigator.onLine); }); }
+const netTag = () => `<span class="net ${navigator.onLine ? "" : "off"}" role="status">${navigator.onLine ? "" : "Нет сети"}</span>`;
+const pending = uid => ls.get(pendKey(uid), {});
+function setPending(uid, id, data) { const a = pending(uid); if (data) a[id] = data; else delete a[id]; ls.set(pendKey(uid), Object.keys(a).length ? a : null); }
+function writeSession(uid, id, data) { // id постоянный: повтор не создаёт дубль
+  setPending(uid, id, data);
+  const p = track(setDoc(doc(db, "users", uid, "sessions", id), data));
+  p.then(() => { setPending(uid, id, null); if (view == "profile") draw(1); }, () => { });
+  return p;
+}
+const sortH = l => l.sort((a, b) => String(b.date).localeCompare(String(a.date)) || (b.createdAt || 0) - (a.createdAt || 0));
+const strip = ({ id, ...x }) => x;
+
+// Программа: черновик тренировки и история хранятся отдельно, правка программы их не трогает
+// База не хранит порядок ключей, поэтому порядок тренировок пишем отдельным списком
+async function saveProg(next, subs = S.ed.subs) {
+  const t = S.ed, uid = t.uid;
+  if (!t.prog) return toast("Сначала дождись загрузки программы");
+  const prev = [t.prog, t.subs];
+  const put = (p, q) => { t.prog = p; t.subs = q; if (uid === user?.uid) { S.prog = p; S.subs = q; } };
+  put(next, subs); draw(1);
+  try { await commit(setDoc(doc(db, "users", uid, "config", "program"), { program: next, order: Object.keys(next), subs, updatedAt: Date.now(), updatedBy: user.uid })); }
+  catch { if (t.prog === next) { put(...prev); draw(1); } toast("Не удалось сохранить программу"); }
+}
+const SUBS = { "Спина / Бицепсы": "Спина, бицепсы, плечи", "Грудь / Трицепсы": "Грудь, трицепсы, плечи", "Вверх": "Спина, грудь, плечи, руки", "Ягодицы": "Акцент на ягодицы" };
+const sub = (n, l = S.subs) => l[n] ?? SUBS[n] ?? "";
+const uniq = (n, l) => { let x = `${n} (копия)`, i = 2; while (l.some(k => k.toLowerCase() == x.toLowerCase())) x = `${n} (копия ${i++})`; return x; };
+
+// ---------- расчёты ----------
+const sets = s => (s.items || []).flatMap(i => i.sets || []);
+const ton = s => sets(s).reduce((a, x) => a + (x.weight || 0) * (x.reps || 0), 0);
+const real = () => S.hist.filter(h => sets(h).length);
+const allEx = () => Object.values(S.prog).flat();
+const names = n => { const e = allEx().find(x => x.name == n || (x.aka || []).includes(n)); return e ? [e.name, ...(e.aka || [])] : [n]; };
+function hist(n) { const ns = names(n), o = []; for (const h of S.hist) { const i = (h.items || []).find(i => ns.includes(i.ex) && i.sets?.length); if (i) o.push({ id: h.id, d: h.date, sets: i.sets }); } return o; }
+const best = x => Math.max(...x.sets.map(s => s.weight || 0)), bestR = x => Math.max(...x.sets.map(s => s.reps || 0));
+const monday = () => { const d = new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return iso(d); };
+const week = () => real().filter(h => h.date >= monday() && h.date <= today()).length;
+const lastDay = w => real().find(h => h.workout == w)?.date;
+const ago = d => { if (!d) return "ещё не было"; const n = days(d, today()); return n <= 0 ? "сегодня" : n == 1 ? "вчера" : n < 60 ? pl(n, "день", "дня", "дней") + " назад" : dt(d); };
+const suggest = () => Object.keys(S.prog).sort((a, b) => (lastDay(a) || "").localeCompare(lastDay(b) || ""))[0] || "";
+const bodyDates = () => Object.keys(S.body).sort();
+
+// ---------- текущая тренировка ----------
+// cur = { session:{id,date,workout,items}, currentExercise } - тот же формат черновика, что в старой версии
+const exList = () => { const p = S.prog[S.cur.session.workout] || [], k = p.map(e => e.name); return [...p, ...Object.keys(S.cur.session.items).filter(n => !k.includes(n) && S.cur.session.items[n].length).map(name => ({ name, scheme: "" }))]; };
+const ex = () => exList().find(e => e.name == S.cur.currentExercise) || exList()[0];
+const log = n => S.cur.session.items[n] || [];
+// план подходов: из программы плюс добавленные в этой тренировке (живут в черновике)
+const plan = e => Math.max(scheme(e.scheme).s, S.cur.session.extra?.[e.name] || 0);
+const total = () => Object.values(S.cur.session.items).reduce((a, s) => a + s.length, 0);
+function saveDraft() { if (user && S.cur) ls.set(draftKey(), { v: 1, savedAt: Date.now(), session: S.cur.session, currentWorkout: S.cur.session.workout, currentExercise: S.cur.currentExercise }) || toast("Память телефона заполнена, черновик не сохранён"); }
+function prefill() {
+  const c = S.cur, e = ex(); if (!e) return;
+  const g = log(e.name), k = g.length, p = hist(e.name)[0]?.sets, l = g.at(-1);
+  c.currentExercise = e.name; c.edit = null;
+  c.w = l ? (p?.[k] && p[k - 1]?.weight === l.weight ? p[k].weight : l.weight) : p?.[0]?.weight ?? 0;
+  c.r = p?.[k]?.reps ?? l?.reps ?? scheme(e.scheme).r;
+}
+
+// ---------- шаблоны ----------
+const av = () => `<button class="av" data-a="go" data-v="profile" aria-label="Профиль">${esc((S.nick || "?")[0].toUpperCase())}</button>`;
+const hdr = (t, sub = "") => `<div class="ln"><div><h1 class="mid">${t}</h1>${sub ? `<p class="m">${sub}</p>` : ""}</div><span class="hr">${netTag()}${av()}</span></div>`;
+const img = (u, c = "th", st = "") => u ? `<img class="${c}" style="${st}" src="${esc(u)}" alt="" loading="lazy" onerror="this.remove()">` : "";
+const goal = () => `<div class="pips">${Array.from({ length: S.set.goal }, (_, i) => `<i class="${i < week() ? "d" : ""}"></i>`).join("")}</div>`;
+const sesRow = (h, n) => `<button class="r" data-a="session" data-v="${esc(h.id)}"><span><b>${esc(h.workout)}</b><br><span class="m">${dt(h.date)}, ${n === 1 ? pl(h.items.filter(i => i.sets?.length).length, "упражнение", "упражнения", "упражнений") : podh(sets(h).length)}</span></span><span><b>${ru(ton(h))}</b> <span class="m">кг</span></span></button>`;
+function chart(p, u) {
+  if (!p.length) return '<p class="m">Пока нет данных.</p>';
+  const v = p.map(x => x[1]), lo = Math.min(...v), hi = Math.max(...v), g = hi - lo || 1, x = i => p.length < 2 ? 180 : 44 + i * (276 / (p.length - 1)), y = n => hi == lo ? 72 : 120 - (n - lo) / g * 96;
+  return `<svg viewBox="0 0 335 160" role="img" aria-label="От ${f(v[0])} до ${f(v.at(-1))} ${u}">${(hi == lo ? [lo] : [lo, (lo + hi) / 2, hi]).map(n => `<path d="M44 ${y(n)}H320" stroke="var(--line)"/><text x="0" y="${y(n) + 4}">${f(Math.round(n * 10) / 10)}</text>`).join("")}<path d="${p.map((q, i) => (i ? "L" : "M") + x(i).toFixed(1) + " " + y(q[1]).toFixed(1)).join("")}" fill="none" stroke="var(--or)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x(p.length - 1)}" cy="${y(v.at(-1))}" r="7" fill="var(--fg)"/><text x="44" y="152">${dt(p[0][0])}</text>${p.length > 1 ? `<text x="320" y="152" text-anchor="end">${dt(p.at(-1)[0])}</text>` : ""}</svg>`;
+}
+const BF = [["chest", "Грудь"], ["biceps", "Бицепс"], ["waist", "Талия"], ["hips", "Бёдра"]];
+
+const R = {
+  boot: () => `<div class="sp"></div><h1 class="big">Трекер</h1><p class="m" style="margin-top:12px">Загружаю…</p><div class="sp"></div>`,
+  fail: () => `<div class="sp"></div><h1 class="mid">Не удалось загрузить данные</h1><p class="m" style="margin:12px 0 24px">Записи на месте. Для первого запуска на этом устройстве нужен интернет, дальше будет работать и без него.</p><div class="sp"></div><button class="cta" data-a="reload">Повторить</button><button class="gh w" style="margin-top:8px" data-a="logout">Выйти</button>`,
+  login: () => `<form id="lf" style="display:contents"><div class="sp"></div><h1 class="big">Трекер</h1><p class="m" style="margin:10px 0 20px">Войди, чтобы увидеть свои тренировки</p><label for="nk">Никнейм</label><input id="nk" autocomplete="username" autocapitalize="none" autocorrect="off"><label for="pw">Пароль</label><input id="pw" type="password" autocomplete="current-password"><p id="le" role="alert" style="color:var(--bad);min-height:24px;margin-top:12px"></p><div class="sp"></div><button class="cta" style="margin-top:16px">Войти</button></form>`,
+  home: () => {
+    const c = S.cur, d = c ? c.session.workout : S.day, p = S.prog[d] || [], n = new Date(), b = bodyDates().filter(k => S.body[k].weight != null).at(-1);
+    return `<div class="ln"><span class="m">${WD[n.getDay()]}, ${dt(today())}</span><span class="hr">${netTag()}${av()}</span></div>${d ? title(d) : title("Пусто")}${d && sub(d) ? `<p style="margin-bottom:4px">${esc(sub(d))}</p>` : ""}
+    <p class="m">${c ? `Не закончена от ${dt(c.session.date)}. Готово: ${podh(total())}.` : d ? `${pl(p.length, "упражнение", "упражнения", "упражнений")}. Последний раз: ${ago(lastDay(d))}.` : "Добавь первую тренировку в программу."}</p>
+    ${c ? `<button class="cta" data-a="resume" style="margin-top:22px">Продолжить</button><button class="gh w" style="margin-top:8px" data-a="drop">Удалить черновик</button>` : `<button class="cta" data-a="${d ? "start" : "go"}" data-v="program" style="margin-top:22px">${d ? "Поехали" : "Открыть программу"}</button>${Object.keys(S.prog).length > 1 ? `<h2>Другая тренировка</h2>${Object.keys(S.prog).filter(x => x != d).map(x => `<button class="r" data-a="day" data-v="${esc(x)}"><span><b>${esc(x)}</b>${sub(x) ? `<br><span class="m">${esc(sub(x))}</span>` : ""}</span><span class="m">${ago(lastDay(x))}</span></button>`).join("")}` : ""}`}
+    <h2>Эта неделя</h2><div class="ln" style="margin-bottom:10px"><span>${week()} из ${S.set.goal} тренировок</span><span class="m">${week() >= S.set.goal ? "цель закрыта" : "осталось " + (S.set.goal - week())}</span></div>${goal()}
+    ${real()[0] ? `<h2>Последняя тренировка</h2>${sesRow(real()[0], 1)}` : ""}
+    <h2>Вес тела</h2><div class="ln"><span>${b ? `<span class="mid">${f(S.body[b].weight)}</span> <span class="m">кг, ${dt(b)}</span>` : '<span class="m">Ещё не записан</span>'}</span><button class="gh sm" data-a="body">Записать</button></div>`;
+  },
+  set: () => {
+    const c = S.cur, l = exList(), e = ex();
+    if (!e) return `<div class="ln"><span></span><button class="m" data-a="finish">Закончить</button></div><div class="sp"></div><p>В этой тренировке нет упражнений. Добавь их в программе.</p><div class="sp"></div>`;
+    const q = scheme(e.scheme), g = log(e.name), k = c.edit ?? g.length, last = hist(e.name)[0], p = last?.sets, note = S.notes[e.name], n = Math.max(plan(e), g.length + (c.edit == null ? 1 : 0));
+    return `<div class="ln"><button class="m" data-a="list">Упражнение ${l.indexOf(e) + 1} из ${l.length} ▾</button>${netTag()}<button class="m" data-a="finish">Закончить</button></div>
+    <button class="exh" data-a="info">${img(pic(e))}<span style="min-width:0"><b class="cl" style="${e.name.length > 34 ? "font-size:20px" : ""}">${esc(e.name)}</b><span class="m cl1">${esc(note || (hasVideo(e) ? "Видео и заметка" : "Добавить заметку"))}</span></span></button>
+    <div class="sets">${Array.from({ length: n }, (_, j) => `<button class="${j == k ? "c" : ""} ${g[j] ? "d" : ""} ${g[j] && q.reps && g[j].reps < q.r && /\d/.test(q.reps) ? "l" : ""}" data-a="edit" data-v="${j}" aria-label="Подход ${j + 1}">${g[j] ? f(g[j].weight) + "×" + g[j].reps : j + 1}</button>`).join("")}<button class="add" data-a="more" aria-label="Добавить подход">+</button></div><div class="sp"></div>
+    <div class="st"><button data-a="w" data-v="-1" aria-label="Меньше вес">−</button><button class="tap" data-a="type" data-v="w" aria-label="Ввести вес"><span class="num ${f(c.w).length > 4 ? "s" : ""}">${f(c.w)}</span><span class="m">килограммов</span></button><button data-a="w" data-v="1" aria-label="Больше вес">+</button></div>
+    <div class="st" style="margin-top:20px"><button data-a="r" data-v="-1" aria-label="Меньше повторов">−</button><button class="tap" data-a="type" data-v="r" aria-label="Ввести повторы"><span class="num s">${c.r}</span><span class="m">повторов${q.reps ? `, цель ${esc(q.reps)}` : ""}</span></button><button data-a="r" data-v="1" aria-label="Больше повторов">+</button></div><div class="sp"></div>
+    ${c.edit != null ? `<div class="two" style="margin:14px 0 8px"><button class="gh" data-a="delset" style="color:var(--bad)">Удалить</button><button class="gh" data-a="noedit">Отмена</button></div>` : `<div class="prev">${p ? `<span class="m">Прошлый раз, ${dt(last.d)}</span><div>${p.map((s, j) => `<span class="${j == k ? "on" : ""}">${f(s.weight)}×${s.reps}</span>`).join("")}</div>` : '<span class="m">Это упражнение ещё не делали</span>'}</div>`}
+    ${c.edit != null ? '<button class="cta" data-a="done">Сохранить изменения</button>' : `<div class="fin"><button class="gh" data-a="less" ${c.r > 1 ? "" : "disabled"}>Вышло меньше</button><button class="cta" data-a="done">Подход готов</button></div>`}`;
+  },
+  rest: () => {
+    const c = S.cur, e = ex(), k = log(e.name).length;
+    return `<div id="fill"></div><div class="ln"><span class="m">Отдых</span>${netTag()}<button class="m" data-a="finish">Закончить</button></div><div class="sp"></div><div id="clock" role="timer"></div><div class="sp"></div><p style="font-size:21px;line-height:1.3;margin-bottom:20px"><span class="m">Дальше</span><br>${k ? "" : `<b>${esc(e.name)}</b><br>`}<b>${f(c.w)} кг × ${c.r}</b>, подход ${k + 1} из ${Math.max(plan(e), k + 1)}</p>${c.prev ? `<button class="again" data-a="again">Ещё подход: ${esc(c.prev)}</button>` : ""}<div class="two"><button data-a="plus">+30 секунд</button><button class="w" data-a="next">Дальше</button></div>`;
+  },
+  done: () => {
+    const s = S.fin, p = real().find(h => h.workout == s.workout && h.id != s.id), d = p ? Math.round(ton(s) - ton(p)) : 0;
+    return `<span class="m">${esc(s.workout)}, ${s.queued ? "сохранено на телефоне, отправится с интернетом" : "тренировка сохранена"}</span><h1 class="big" style="margin:12px 0 8px">${ru(ton(s))} кг</h1><p class="m">Поднято за ${podh(sets(s).length)}${p ? d ? `. На ${ru(Math.abs(d))} кг ${d > 0 ? "больше" : "меньше"}, чем ${dt(p.date)}` : `. Столько же, сколько ${dt(p.date)}` : ""}.</p>
+    <div style="margin-top:26px">${s.items.map(i => { const o = hist(i.ex).filter(x => x.id != s.id), b = best(i), m = o.length ? Math.max(...o.map(best)) : null; return `<div class="r"><b>${esc(i.ex)}</b><span>${m != null && b > m ? `<b class="o">рекорд ${f(b)} кг</b>` : `<span class="m">${b ? f(b) + " кг" : pl(bestR(i), "повтор", "повтора", "повторов")}</span>`}</span></div>`; }).join("")}</div>
+    <h2>Неделя</h2><p style="margin-bottom:10px">${week()} из ${S.set.goal} тренировок${week() >= S.set.goal ? ", цель закрыта" : ""}</p>${goal()}<div class="sp"></div><button class="cta" data-a="go" data-v="home" style="margin-top:26px">На главную</button>`;
+  },
+  history: () => {
+    const [y, m] = S.m.split("-").map(Number), n = new Date(y, m, 0).getDate(), o = (new Date(y, m - 1, 1).getDay() + 6) % 7, mon = S.hist.filter(h => h.date.startsWith(S.m)), l = S.sel ? mon.filter(h => h.date == S.sel) : mon, on = new Set(mon.map(h => h.date));
+    return hdr("История", pl(mon.length, "тренировка", "тренировки", "тренировок") + " за месяц") + `<div class="ln" style="margin:16px 0 6px"><button class="gh sm" data-a="mon" data-v="-1" aria-label="Прошлый месяц">‹</button><b style="font-size:20px">${MN[m - 1]} ${y}</b><button class="gh sm" data-a="mon" data-v="1" aria-label="Следующий месяц">›</button></div>
+    <div class="cal">${["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"].map(x => `<span>${x}</span>`).join("")}${"<i></i>".repeat(o)}${Array.from({ length: n }, (_, i) => { const d = `${S.m}-${String(i + 1).padStart(2, "0")}`; return `<button data-a="pick" data-v="${d}" class="${on.has(d) ? "t" : ""} ${d == today() ? "now" : ""} ${d == S.sel ? "on" : ""}">${i + 1}</button>`; }).join("")}</div>
+    <h2>${S.sel ? dt(S.sel) : "Все за месяц"}</h2>${l.map(h => sesRow(h)).join("") || `<p class="m">${S.sel ? "В этот день тренировки не было." : "В этом месяце тренировок не было."}</p>${!S.sel && S.hist[0] && !S.hist[0].date.startsWith(S.m) ? '<button class="gh w" style="margin-top:14px" data-a="lastmon">К последней тренировке</button>' : ""}`}${S.hist.length ? `<button class="gh w" style="margin-top:20px" data-a="exask" data-v="${S.m}">Скачать в Excel</button>` : ""}`;
+  },
+  progress: () => {
+    let h = hdr("Прогресс") + `<div class="seg">${["Сила", "Тело"].map(t => `<button data-a="seg" data-v="${t}" class="${S.seg == t ? "on" : ""}">${t}</button>`).join("")}</div>`;
+    if (S.seg == "Сила") {
+      const l = exAll(); if (!l.length) return h + '<p class="m">График появится после первой тренировки.</p>';
+      const n = l.some(x => x.name == S.ex) ? S.ex : l[0].name, a = hist(n), kg = a.some(x => best(x) > 0), fn = kg ? best : bestR, u = kg ? "кг" : "повторов", z = a.length ? fn(a[0]) - fn(a.at(-1)) : 0;
+      h += `<button class="ln" data-a="exs" style="width:100%;text-align:left"><b style="font-size:21px">${esc(n)}</b><span class="o" style="font-weight:600;flex:none">Выбрать</span></button><p style="margin:8px 0 18px"><span class="big">${f(fn(a[0]))}</span> <span class="m">${u}${a.length > 1 ? `, ${z >= 0 ? "+" : "−"}${f(Math.abs(z))} с ${dt(a.at(-1).d)}` : ""}</span>${a[1] ? `<br><span class="m">Прошлый раз: ${f(fn(a[1]))} ${u}, ${dt(a[1].d)}</span>` : ""}</p>${chart(a.map(x => [x.d, fn(x)]).reverse(), u)}`;
+      const by = {}; l.forEach(x => (by[x.w] ??= []).push(x));
+      return h + Object.entries(by).map(([w, q]) => `<h2>${esc(w)}</h2>${q.map(x => { const t = hist(x.name), k = t.some(y => best(y) > 0), g = k ? best : bestR, v = t[1] ? g(t[0]) - g(t[1]) : 0; return `<button class="r" data-a="ex" data-v="${esc(x.name)}"><b>${esc(x.name)}</b><span>${f(g(t[0]))} ${k ? "кг" : "повт."}${v ? ` <b class="${v > 0 ? "o" : "m"}">${v > 0 ? "+" : "−"}${f(Math.abs(v))}</b>` : ""}${t[1] ? `<br><span class="m">было ${f(g(t[1]))}</span>` : ""}</span></button>`; }).join("")}`).join("");
+    }
+    const k = bodyDates(), w = k.filter(d => S.body[d].weight != null), a = w.at(-1);
+    return h + (a ? `<p style="margin-bottom:18px"><span class="big">${f(S.body[a].weight)}</span> <span class="m">кг, ${dt(a)}</span></p>${chart(w.map(d => [d, S.body[d].weight]), "кг")}` : '<p class="m">Вес и параметры ещё не записаны.</p>') + `<button class="cta" data-a="body" style="margin-top:20px;min-height:60px">Записать замеры</button>` +
+      (BF.some(([q]) => k.some(d => S.body[d][q] != null)) ? `<h2>Параметры</h2>${BF.map(([q, t]) => { const v = k.map(d => S.body[d][q]).filter(x => x != null), z = v.length > 1 ? v.at(-1) - v.at(-2) : 0; return v.length ? `<div class="r"><b>${t}</b><span>${f(v.at(-1))} см <span class="m">${z ? (z > 0 ? "+" : "−") + f(Math.abs(z)) : ""}</span></span></div>` : ""; }).join("")}` : "") +
+      (k.length ? `<h2>Записи</h2>${k.slice().reverse().map(d => `<div class="r"><span><b>${dt(d)}</b><br><span class="m">${[S.body[d].weight != null ? f(S.body[d].weight) + " кг" : "", ...BF.map(([q, t]) => S.body[d][q] != null ? `${t.toLowerCase()} ${f(S.body[d][q])}` : "")].filter(Boolean).join(", ")}</span></span><button class="m" data-a="delbody" data-v="${d}">Удалить</button></div>`).join("")}<button class="gh w" style="margin-top:14px;color:var(--bad)" data-a="clrask">Очистить все записи</button>` : "");
+  },
+  program: () => {
+    const p = S.ed.prog, sw = isAdmin() ? `<div class="seg">${[["me", "Моя"], ["sofa", "Софы"]].map(([k, t]) => `<button data-a="who" data-v="${k}" class="${S.ed.who == k ? "on" : ""}">${t}</button>`).join("")}</div>` : '<div style="height:18px"></div>';
+    if (!p) return hdr("Программа") + sw + `<p class="m">${S.ed.err ? "Не удалось загрузить программу." : "Загружаю…"}</p>${S.ed.err ? `<button class="gh w" style="margin-top:14px" data-a="who" data-v="${S.ed.who}">Повторить</button>` : ""}`;
+    if (S.wk != null && p[S.wk]) return `<div class="ln"><button class="gh sm" data-a="wk" data-v="">‹ Назад</button><span><button class="m" data-a="renwk" style="padding:0 12px">Изменить</button><button class="m" data-a="delwk">Удалить</button></span></div>${title(S.wk)}${sub(S.wk, S.ed.subs) ? `<p style="margin-bottom:6px">${esc(sub(S.wk, S.ed.subs))}</p>` : ""}<p class="m" style="margin-bottom:14px">${S.ed.who == "sofa" ? "Программа Софы. " : ""}Нажми на упражнение, чтобы изменить</p>${p[S.wk].map((e, i, a) => `<div class="r"><button data-a="exedit" data-v="${i}" style="text-align:left;flex:1;display:flex;gap:12px;align-items:center;min-width:0">${img(pic(e), "th", "width:48px;height:48px;border-radius:12px")}<span style="min-width:0"><b>${esc(e.name)}</b><br><span class="m">${esc(e.scheme)}</span></span></button><span class="mv"><button data-a="mvex" data-v="${i},-1" aria-label="Выше" ${i ? "" : "disabled"}>↑</button><button data-a="mvex" data-v="${i},1" aria-label="Ниже" ${i < a.length - 1 ? "" : "disabled"}>↓</button></span></div>`).join("")}<button class="cta" data-a="exedit" data-v="-1" style="margin-top:18px;min-height:60px">Добавить упражнение</button><button class="gh w" style="margin-top:8px" data-a="dupwk">Дублировать тренировку</button>`;
+    return hdr("Программа") + sw + Object.keys(p).map((d, i, a) => `<div class="r" style="padding:16px 0"><button data-a="wk" data-v="${esc(d)}" style="text-align:left;flex:1;min-width:0"><span class="mid" style="font-size:42px">${esc(d)}</span><br>${sub(d, S.ed.subs) ? `<span>${esc(sub(d, S.ed.subs))}</span><br>` : ""}<span class="m">${p[d].map(e => esc(e.name)).join(", ") || "Пока пусто"}</span></button><span class="mv"><button data-a="mvwk" data-v="${i},-1" aria-label="Выше" ${i ? "" : "disabled"}>↑</button><button data-a="mvwk" data-v="${i},1" aria-label="Ниже" ${i < a.length - 1 ? "" : "disabled"}>↓</button></span></div>`).join("") + `<button class="cta" data-a="newwk" style="margin-top:18px;min-height:60px">Новая тренировка</button>`;
+  },
+  profile: () => {
+    const n = Object.keys(pending(user.uid)).length;
+    return `<div class="ln"><button class="gh sm" data-a="go" data-v="home">‹ Назад</button><button class="m" data-a="logout">Выйти</button></div>${title(S.nick)}<p class="m">${pl(real().length, "тренировка", "тренировки", "тренировок")}. ${n ? `Ждут интернета: ${n}.` : flying.size ? "Есть изменения, которые ждут интернета." : "Всё сохранено."}</p>
+    <h2>Тренировка</h2>${[["Цель на неделю", S.set.goal, "goal"], ["Отдых", S.set.rest + " с", "rest"]].map(([t, v, k]) => `<div class="r"><b>${t}</b><span style="display:flex;align-items:center;gap:12px"><button class="gh sm" data-a="adj" data-v="${k},-1" aria-label="${t}: меньше">−</button>${v}<button class="gh sm" data-a="adj" data-v="${k},1" aria-label="${t}: больше">+</button></span></div>`).join("")}${[["snd", "Звук в конце отдыха"], ["vib", "Вибрация"]].map(([k, t]) => `<div class="r"><b>${t}</b><button class="tg ${S.set[k] ? "on" : ""}" role="switch" aria-checked="${S.set[k]}" aria-label="${t}" data-a="tog" data-v="${k}"></button></div>`).join("")}
+    <h2>Цвет</h2><div class="seg" style="margin:10px 0">${[["black", "Оранжевый"], ["pink", "Розовый"]].map(([k, t]) => `<button data-a="theme" data-v="${k}" class="${theme() == k ? "on" : ""}">${t}</button>`).join("")}</div><h2>Данные</h2><button class="r" data-a="exask" data-v=""><b>Скачать в Excel</b><span class="m">все записи</span></button><h2>На телефоне</h2><div class="r"><b>Работа без интернета</b><span class="m" id="off">${offText()}</span></div>${standalone() ? "" : `<button class="r" data-a="install"><b>Добавить на экран телефона</b><span class="m">как приложение</span></button>`}`;
+  }
+};
+// упражнения с историей: сначала из программы, затем старые
+function exAll() {
+  const o = [], seen = new Set();
+  for (const [w, l] of Object.entries(S.prog)) for (const e of l) if (!seen.has(e.name) && hist(e.name).length) { o.push({ name: e.name, w }); names(e.name).forEach(n => seen.add(n)); }
+  for (const h of S.hist) for (const i of h.items || []) if (i.sets?.length && !seen.has(i.ex)) { seen.add(i.ex); o.push({ name: i.ex, w: "Раньше в программе" }); }
+  return o;
+}
+const theme = () => { try { return localStorage.getItem("wt_theme") == "pink" ? "pink" : "black"; } catch { return "black"; } };
+const paint = () => { document.documentElement.dataset.theme = theme(); };
+
+function draw(keep) {
+  const y = V.scrollTop; V.innerHTML = R[view]();
+  const nv = ["home", "history", "progress", "program"].includes(view);
+  V.className = "pane " + (nv ? "n " : "") + (view == "rest" ? "rest" : "");
+  $("#nav").style.display = nv ? "" : "none";
+  $("#nav").innerHTML = [["home", "Сегодня"], ["history", "История"], ["progress", "Прогресс"], ["program", "Программа"]].map(([k, t]) => `<button data-a="go" data-v="${k}" class="${k == view ? "on" : ""}">${t}</button>`).join("");
+  V.scrollTop = keep ? y : 0; if (view == "rest") tick(); net();
+}
+function go(v) { if (v != "rest") clearInterval(timer); if (v == "home" && !S.prog[S.day]) S.day = suggest(); view = v; draw(); awake(["set", "rest"].includes(v)); }
+function sheet(h) { D.innerHTML = h; if (!D.open) D.showModal(); D.focus(); D.scrollTop = 0; }
+const shut = () => { D.querySelector("video")?.pause(); if (D.open) D.close(); };
+function toast(t, u) { undoFn = u; $("#toast span").textContent = t; $("#toast button").style.display = u ? "" : "none"; $("#toast").classList.add("on"); $("#toast").classList.toggle("up", view == "set" || view == "rest"); clearTimeout(toastT); toastT = setTimeout(() => { $("#toast").classList.remove("on"); undoFn = null; }, 5000); }
+async function awake(on) { try { if (on && !wake && navigator.wakeLock) { wake = await navigator.wakeLock.request("screen"); wake.addEventListener("release", () => wake = null); } else if (!on && wake) wake.release(); } catch { } }
+function beep() { try { if (S.set.vib) navigator.vibrate?.([200, 100, 200]); if (S.set.snd && audio) for (const t of [0, .25]) { const o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = 880; g.gain.value = .25; o.connect(g).connect(audio.destination); o.start(audio.currentTime + t); o.stop(audio.currentTime + t + .15); } } catch { } }
+function tick() { const s = Math.max(0, (end - Date.now()) / 1000), c = $("#clock"); if (!c) return; const n = Math.ceil(s); c.textContent = `${n / 60 | 0}:${String(n % 60).padStart(2, "0")}`; $("#fill").style.transform = `scaleY(${Math.min(1, s / len)})`; if (!s) { beep(); go("set"); } }
+
+function confetti() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const c = document.createElement("canvas"), w = document.body.clientWidth, h = innerHeight, k = Math.min(2, devicePixelRatio || 1), g = c.getContext("2d"), st = getComputedStyle(document.documentElement);
+  c.id = "cf"; c.width = w * k; c.height = h * k; g.scale(k, k); document.body.append(c);
+  const col = ["--or", "--fg", "--r2", "--s2"].map(x => st.getPropertyValue(x).trim()), t0 = performance.now();
+  const a = Array.from({ length: 90 }, (_, i) => ({ x: w / 2, y: h * .3, vx: (Math.random() - .5) * 620, vy: -Math.random() * 520 - 80, s: 6 + Math.random() * 7, r: Math.random() * 6, q: (Math.random() - .5) * 12, c: col[i % 4] }));
+  (function step(t) {
+    const s = Math.max(0, t - t0) / 1000; g.clearRect(0, 0, w, h); if (s > 2 || view != "done") return c.remove();
+    g.globalAlpha = Math.min(1, (2 - s) * 1.6);
+    for (const p of a) { g.save(); g.translate(p.x + p.vx * s * .8, p.y + p.vy * s + 480 * s * s); g.rotate(p.r + p.q * s); g.fillStyle = p.c; g.fillRect(-p.s / 2, -p.s / 3, p.s, p.s * .6); g.restore(); }
+    requestAnimationFrame(step);
+  })(t0);
+}
+
+// ---------- запуск без интернета ----------
+let askInstall = null, offline = "no";
+const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const offText = () => ({ no: "недоступна в этом браузере", wait: "готовится…", ok: "готова" }[offline]);
+const setOff = v => { offline = v; const e = $("#off"); if (e) e.textContent = offText(); };
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); askInstall = e; });
+if ("serviceWorker" in navigator) {
+  setOff("wait");
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(() => navigator.serviceWorker.ready).then(() => { setOff("ok"); keepImages(); }, e => { console.warn(e); setOff("no"); });
+  navigator.storage?.persist?.().catch(() => { });
+}
+function keepImages() {
+  const imgs = [...new Set([...allEx(), ...Object.values(S.ed.prog || {}).flat()].map(pic).filter(Boolean))];
+  if (imgs.length && "serviceWorker" in navigator) navigator.serviceWorker.ready.then(r => r.active?.postMessage({ imgs })).catch(() => { });
+}
+
+// ---------- свайп между вкладками ----------
+const TABS = ["home", "history", "progress", "program"];
+let sw = null, sliding = false;
+V.addEventListener("touchstart", e => {
+  sw = null; const t = e.touches[0];
+  if (e.touches.length > 1 || sliding || !TABS.includes(view) || S.wk != null || t.clientX < 22 || t.clientX > innerWidth - 22) return; // край экрана - жест самого телефона
+  sw = { x: t.clientX, y: t.clientY, dx: 0, px: t.clientX, pt: e.timeStamp, v: 0 };
+}, { passive: true });
+V.addEventListener("touchmove", e => {
+  if (!sw) return; const t = e.touches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y;
+  if (!sw.g) {
+    if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+    const to = TABS[TABS.indexOf(view) + (dx < 0 ? 1 : -1)];
+    if (Math.abs(dy) * 1.1 > Math.abs(dx) || !to) return sw = null;
+    sw.to = to; sw.d = dx < 0 ? 1 : -1; sw.w = V.clientWidth; sw.g = document.createElement("div"); sw.g.className = "pane n ghost"; sw.g.innerHTML = R[to](); $("#nav").before(sw.g);
+  }
+  e.preventDefault(); const dt = e.timeStamp - sw.pt; if (dt > 0) sw.v = (t.clientX - sw.px) / dt; sw.px = t.clientX; sw.pt = e.timeStamp;
+  sw.dx = sw.d > 0 ? Math.max(-sw.w, Math.min(0, dx)) : Math.min(sw.w, Math.max(0, dx));
+  V.style.transform = `translateX(${sw.dx}px)`; sw.g.style.transform = `translateX(${sw.dx + sw.d * sw.w}px)`;
+}, { passive: false });
+function swEnd(e) {
+  const s = sw; sw = null; if (!s?.g) return;
+  const yes = e.type == "touchend" && (Math.abs(s.dx) > s.w * .25 || s.v * -s.d > .5), x = yes ? -s.d * s.w : 0; sliding = true;
+  for (const n of [V, s.g]) n.style.transition = "transform .2s ease-out";
+  V.style.transform = `translateX(${x}px)`; s.g.style.transform = `translateX(${x + s.d * s.w}px)`;
+  setTimeout(() => { V.style.transition = V.style.transform = ""; if (yes && TABS.includes(view)) A.go(s.to); s.g.remove(); sliding = false; }, 210);
+}
+V.addEventListener("touchend", swEnd); V.addEventListener("touchcancel", swEnd);
+
+// ---------- действия ----------
+const A = {
+  go: v => { S.wk = null; S.sel = null; if (v == "program" && !S.ed.prog) A.who("me"); else go(v); },
+  reload: () => location.reload(),
+  logout: async () => { if (S.cur) saveDraft(); await signOut(auth); },
+  day: v => { S.day = v; draw(); },
+  start: () => {
+    if (!(S.prog[S.day] || []).length) return toast("Сначала добавь упражнения в программу");
+    S.cur = { session: { id: doc(collection(db, "users", user.uid, "sessions")).id, date: today(), workout: S.day, items: {} }, currentExercise: null };
+    prefill(); go("set");
+  },
+  resume: () => { const l = exList(), n = l.find(e => log(e.name).length < plan(e)); if (n && !l.some(e => e.name == S.cur.currentExercise)) S.cur.currentExercise = n.name; prefill(); go("set"); },
+  drop: () => { const o = S.cur; S.cur = null; ls.set(draftKey(), null); draw(); toast("Черновик удалён", () => { S.cur = o; saveDraft(); draw(); }); },
+  w: v => { const c = S.cur; c.w = Math.max(0, Math.round((c.w + v * (ex().step || 2.5)) * 100) / 100); draw(1); },
+  r: v => { S.cur.r = Math.max(0, S.cur.r + +v); draw(1); },
+  type: k => { sheet(`<h2 style="margin:0">${k == "w" ? "Вес, кг" : "Повторы"}</h2><input id="tw" inputmode="${k == "w" ? "decimal" : "numeric"}" aria-label="${k == "w" ? "Вес" : "Повторы"}" style="font-size:40px;font-weight:700;text-align:center;margin:16px 0" value="${f(S.cur[k])}"><button class="cta" data-a="typed" data-v="${k}">Готово</button>`); $("#tw").focus(); $("#tw").select(); },
+  typed: k => { const n = num($("#tw").value); if (n == null) return $("#tw").focus(); S.cur[k] = k == "r" ? Math.round(n) : n; shut(); draw(1); },
+  edit: v => { const c = S.cur, g = log(ex().name); if (g[v]) { c.edit = +v; c.w = g[v].weight; c.r = g[v].reps; } else prefill(); draw(1); },
+  noedit: () => { prefill(); draw(1); },
+  delset: () => { const n = ex().name, g = log(n), i = S.cur.edit, o = g[i], cur = S.cur; g.splice(i, 1); g.forEach((s, j) => s.setNo = j + 1); saveDraft(); prefill(); draw(1); toast("Подход удалён", () => { if (S.cur != cur) return; g.splice(i, 0, o); g.forEach((s, j) => s.setNo = j + 1); saveDraft(); prefill(); draw(1); }); },
+  done: () => {
+    const c = S.cur, e = ex(), g = c.session.items[e.name] ??= [];
+    if (c.edit != null) { g[c.edit] = { setNo: g[c.edit].setNo, weight: c.w, reps: c.r }; saveDraft(); prefill(); return draw(); }
+    if (!audio) try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch { } // звук на iPhone включается только по нажатию
+    audio?.resume?.();
+    g.push({ setNo: g.length + 1, weight: c.w, reps: c.r }); saveDraft();
+    c.prev = null; undoFn = null; $("#toast").classList.remove("on");
+    if (g.length >= plan(e)) {
+      const l = exList(), i = l.indexOf(e), n = [...l.slice(i + 1), ...l.slice(0, i)].find(x => log(x.name).length < plan(x));
+      if (!n) { prefill(); go("set"); return A.finish("all"); }
+      c.currentExercise = n.name; c.prev = e.name;
+    }
+    prefill(); saveDraft(); len = S.set.rest; end = Date.now() + len * 1e3; clearInterval(timer); timer = setInterval(tick, 200); go("rest");
+  },
+  less: () => { const c = S.cur; sheet(`<h2 style="margin:0">Сколько повторов вышло?</h2><p class="m">${f(c.w)} кг, планировали ${c.r}</p><div class="pick">${Array.from({ length: Math.min(c.r - 1, 20) }, (_, i) => `<button data-a="lessok" data-v="${c.r - 1 - i}">${c.r - 1 - i}</button>`).join("")}</div>`); },
+  lessok: v => { S.cur.r = +v; shut(); A.done(); },
+  more: () => {
+    const c = S.cur, n = ex().name, x = c.session.extra ??= {}, o = x[n], k = Math.max(plan(ex()), log(n).length) + 1;
+    x[n] = k; shut(); if (c.edit != null) prefill(); if (total()) saveDraft(); draw(1);
+    toast(`Подходов теперь ${k}`, () => { if (S.cur != c) return; if (o) x[n] = o; else delete x[n]; if (total()) saveDraft(); draw(1); });
+  },
+  again: () => { const c = S.cur, n = c.prev; c.prev = null; c.currentExercise = n; (c.session.extra ??= {})[n] = log(n).length + 1; prefill(); saveDraft(); draw(1); },
+  plus: () => { end += 3e4; len = Math.max(len, (end - Date.now()) / 1000); tick(); }, next: () => go("set"),
+  list: () => sheet(`<h2 style="margin:0 0 12px">${esc(S.cur.session.workout)}</h2>${exList().map(e => `<button class="r" data-a="jump" data-v="${esc(e.name)}"><b class="${e == ex() ? "o" : ""}">${esc(e.name)}</b><span class="m">${log(e.name).length} из ${plan(e)}</span></button>`).join("")}`),
+  jump: v => { S.cur.currentExercise = v; prefill(); if (total()) saveDraft(); shut(); draw(); },
+  info: () => { const e = ex(); sheet(`<h2 style="margin:0">${esc(e.name)}</h2>${e.scheme ? `<p class="m">${esc(e.scheme)}</p>` : ""}${img(pic(e), "ph")}${hasVideo(e) ? '<button class="gh w" data-a="video">Смотреть видео</button>' : ""}<label for="nt">Заметка</label><textarea id="nt" rows="3" placeholder="Настройка тренажёра, техника">${esc(S.notes[e.name] || "")}</textarea><button class="cta" data-a="note" style="margin-top:14px">Сохранить</button>`); },
+  video: () => { if (!navigator.onLine) { shut(); return toast("Для видео нужен интернет"); } const u = ex().video; sheet(`<h2 style="margin:0">Видео</h2><video class="ph" src="${esc(u)}" controls playsinline autoplay style="background:#000"></video><a class="gh w" style="display:grid;place-items:center;color:inherit;text-decoration:none" href="${esc(u)}" target="_blank" rel="noopener">Открыть отдельно</a>`); },
+  note: async () => { const n = ex().name, t = $("#nt").value.trim(), o = S.notes[n]; shut(); if (t) S.notes[n] = t; else delete S.notes[n]; draw(1); try { await commit(setDoc(doc(db, "users", user.uid, "config", "exerciseNotes"), { notes: { [n]: t || deleteField() }, updatedAt: S.notesAt = Date.now() }, { merge: true })); } catch { if (o) S.notes[n] = o; else delete S.notes[n]; draw(1); toast("Не удалось сохранить заметку"); } },
+  finish: all => { const n = total(); sheet(n ? `<h2 style="margin:0">${all == "all" ? "Все подходы сделаны" : "Закончить тренировку?"}</h2><p class="m" style="margin:8px 0 18px">Готово: ${podh(n)}.</p><button class="cta" data-a="save">Сохранить тренировку</button>${all == "all" ? '<button class="gh w" style="margin-top:8px" data-a="more">Добавить ещё подход</button>' : ""}<button class="gh w" style="margin-top:8px" data-a="pause">Отложить и вернуться позже</button>` : `<h2 style="margin:0">Подходов пока нет</h2><p class="m" style="margin:8px 0 18px">Пустая тренировка не сохранится.</p><button class="cta" data-a="cancel">Выйти без сохранения</button>`); },
+  shut, cancel: () => { S.cur = null; ls.set(draftKey(), null); shut(); go("home"); }, pause: () => { saveDraft(); shut(); go("home"); },
+  save: async () => {
+    if (busy || !S.cur) return; busy = true; const uid = user.uid, s = S.cur.session;
+    const data = { date: s.date, month: s.date.slice(0, 7), workout: s.workout, items: Object.entries(s.items).filter(([, x]) => x.length).map(([ex, sets]) => ({ ex, sets })), createdAt: Date.now() };
+    s.id ||= doc(collection(db, "users", uid, "sessions")).id; saveDraft();
+    const b = D.querySelector("[data-a=save]"); if (b) { b.disabled = true; b.textContent = "Сохраняю…"; }
+    try {
+      const st = await commit(writeSession(uid, s.id, data)); if (user?.uid != uid) return;
+      S.hist = sortH([{ ...data, id: s.id }, ...S.hist.filter(h => h.id != s.id)]); S.fin = { ...data, id: s.id, queued: st != "ok" };
+      S.cur = null; S.day = ""; ls.set(draftKey(), null); shut(); go("done"); confetti();
+    } catch (e) { console.error(e); shut(); toast("Не удалось сохранить. Тренировка осталась в черновике"); } finally { busy = false; }
+  },
+  mon: v => { const [y, m] = S.m.split("-").map(Number); S.m = iso(new Date(y, m - 1 + +v, 1)).slice(0, 7); S.sel = null; draw(1); },
+  lastmon: () => { S.m = S.hist[0].date.slice(0, 7); draw(1); }, pick: v => { S.sel = S.sel == v ? null : v; draw(1); },
+  session: id => { const h = S.hist.find(x => x.id == id); if (h) sheet(`<h2 class="mid" style="margin:0">${esc(h.workout)}</h2><p class="m" style="margin:6px 0 14px">${dt(h.date)}, поднято ${ru(ton(h))} кг</p>${(h.items || []).map(i => `<div class="r" style="display:block"><b>${esc(i.ex)}</b><div style="display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px">${(i.sets || []).map(s => `<span class="m">${f(s.weight)} × ${s.reps}</span>`).join("") || '<span class="m">без подходов</span>'}</div></div>`).join("") || '<p class="m">В этой записи нет подходов.</p>'}<button class="gh w" style="margin-top:14px;color:var(--bad)" data-a="delses" data-v="${esc(id)}">Удалить тренировку</button>`); },
+  delses: async id => {
+    const o = S.hist.find(x => x.id == id), uid = user.uid, ref = doc(db, "users", uid, "sessions", id); if (!o) return;
+    const back = () => { if (user?.uid == uid) { S.hist = sortH([o, ...S.hist.filter(h => h.id != id)]); draw(1); } };
+    S.hist = S.hist.filter(h => h.id != id); setPending(uid, id, null); shut(); draw(1);
+    toast("Тренировка удалена", () => { if (user?.uid != uid) return; back(); writeSession(uid, id, strip(o)).catch(() => toast("Не удалось вернуть тренировку")); });
+    try { await commit(deleteDoc(ref)); } catch { back(); toast("Не удалось удалить тренировку"); }
+  },
+  seg: v => { S.seg = v; draw(); }, ex: v => { S.ex = v; shut(); draw(); },
+  exs: () => sheet(`<h2 style="margin:0 0 12px">Упражнение</h2>${exAll().map(e => `<button class="r" data-a="ex" data-v="${esc(e.name)}"><b class="${e.name == S.ex ? "o" : ""}">${esc(e.name)}</b></button>`).join("")}`),
+  body: () => { const k = bodyDates(), l = q => { const d = k.filter(d => S.body[d][q] != null).at(-1); return d ? f(S.body[d][q]) : ""; }; sheet(`<h2 style="margin:0">Замеры</h2><p class="m">Заполни только то, что измерил${"\u00a0"}сегодня</p><label for="bd">Дата</label><input id="bd" type="date" value="${today()}" max="${today()}"><div class="g2">${[["weight", "Вес, кг"], ...BF.map(([q, t]) => [q, t + ", см"])].map(([q, t]) => `<div><label for="b-${q}">${t}</label><input id="b-${q}" inputmode="decimal" placeholder="${l(q)}"></div>`).join("")}</div><p id="be" role="alert" style="color:var(--bad);min-height:24px;margin-top:10px"></p><button class="cta" data-a="bodysave" style="margin-top:6px">Сохранить</button>`.replace("что измерил", "что есть")); },
+  bodysave: async () => {
+    const d = $("#bd").value, p = {}, err = t => $("#be").textContent = t; if (!d) return err("Выбери дату");
+    for (const q of ["weight", ...BF.map(x => x[0])]) { const s = $("#b-" + q).value; if (!s.trim()) continue; const n = num(s); if (!n) return err(`Проверь число: ${s}`); p[q] = n; }
+    if (!Object.keys(p).length) return err("Заполни хотя бы одно поле");
+    p.updatedAt = Date.now(); const o = S.body[d]; S.body[d] = { ...o, ...p }; shut(); draw(1);
+    try { await commit(setDoc(doc(db, "users", user.uid, "bodyWeekly", d), p, { merge: true })); toast("Замеры сохранены"); } catch { if (o) S.body[d] = o; else delete S.body[d]; draw(1); toast("Не удалось сохранить замеры"); }
+  },
+  delbody: async d => { const o = S.body[d], uid = user.uid, ref = doc(db, "users", uid, "bodyWeekly", d), back = () => { if (user?.uid == uid) { S.body[d] = o; draw(1); } }; delete S.body[d]; draw(1); toast("Запись удалена", () => { if (user?.uid != uid) return; back(); setDoc(ref, o).catch(() => toast("Не удалось вернуть запись")); }); try { await commit(deleteDoc(ref)); } catch { back(); toast("Не удалось удалить запись"); } },
+  clrask: () => sheet(`<h2 style="margin:0">Удалить все замеры?</h2><p class="m" style="margin:8px 0 18px">${pl(bodyDates().length, "запись", "записи", "записей")} веса и параметров. Тренировки останутся.</p><button class="cta" data-a="shut">Оставить</button><button class="gh w" style="margin-top:8px;color:var(--bad)" data-a="clrbody">Удалить все</button>`),
+  clrbody: async () => {
+    const o = S.body, uid = user.uid, ref = d => doc(db, "users", uid, "bodyWeekly", d), back = () => { if (user?.uid == uid) { S.body = { ...o, ...S.body }; draw(1); } }, b = writeBatch(db);
+    Object.keys(o).forEach(d => b.delete(ref(d))); S.body = {}; shut(); draw();
+    toast("Все замеры удалены", () => { if (user?.uid != uid) return; back(); const w = writeBatch(db); Object.entries(o).forEach(([d, x]) => w.set(ref(d), x)); commit(w.commit()).catch(() => toast("Не удалось вернуть замеры")); });
+    try { await commit(b.commit()); } catch { back(); toast("Не удалось удалить замеры"); }
+  },
+  who: async k => {
+    if (k != "me" && !isAdmin()) return; const uid = k == "me" ? user.uid : SOFA, t = { who: k, uid, prog: k == "me" ? S.prog : null, subs: k == "me" ? S.subs : {} }; S.ed = t; S.wk = null; go("program"); if (k == "me") return;
+    try { const p = await getDoc(doc(db, "users", uid, "config", "program")); if (S.ed !== t) return; if (!p.exists()) throw new Error("no program"); t.prog = clean(p.data()); t.subs = p.data().subs || {}; } catch (e) { console.warn(e); t.err = true; }
+    if (S.ed === t && view == "program") draw();
+  },
+  wk: v => { S.wk = v || null; draw(); },
+mvex: v => { const [i, d] = v.split(",").map(Number), n = copy(S.ed.prog), l = n[S.wk]; if (!l[i + d]) return; [l[i + d], l[i]] = [l[i], l[i + d]]; saveProg(n); },
+  mvwk: v => { const [i, d] = v.split(",").map(Number), o = S.ed.prog, k = Object.keys(o); if (!k[i + d]) return; [k[i + d], k[i]] = [k[i], k[i + d]]; saveProg(Object.fromEntries(k.map(x => [x, o[x]]))); },
+  dupwk: () => { const o = S.ed.prog, t = uniq(S.wk, Object.keys(o)), n = {}; for (const k in o) { n[k] = o[k]; if (k == S.wk) n[t] = copy(o[k]); } const subs = { ...S.ed.subs, [t]: sub(S.wk, S.ed.subs) }, back = undoProg(o); S.wk = t; V.scrollTop = 0; saveProg(n, subs); toast("Это копия, можно менять", () => { S.wk = null; back(); }); },
+  dupex: i => { const o = S.ed.prog, n = copy(o), l = n[S.wk], { aka, ...e } = l[i]; e.name = uniq(e.name, l.map(x => x.name)); l.splice(+i + 1, 0, e); shut(); saveProg(n); toast("Копия добавлена", undoProg(o)); },
+  exedit: i => { const e = S.ed.prog[S.wk][i] || { name: "", scheme: "3×10" }; sheet(`<h2 style="margin:0">${i < 0 ? "Новое упражнение" : "Упражнение"}</h2><label for="en">Название</label><input id="en" value="${esc(e.name)}" placeholder="Например: Тяга к поясу"><div class="g2"><div><label for="es">Подходы × повторы</label><input id="es" value="${esc(e.scheme)}" placeholder="3×8–12"></div><div><label for="et">Шаг веса, кг</label><input id="et" inputmode="decimal" value="${f(e.step || 2.5)}"></div></div><label for="ev">Ссылка на видео</label><input id="ev" type="url" placeholder="https://" value="${hasVideo(e) ? esc(e.video) : ""}"><label for="ep">Ссылка на картинку</label><input id="ep" type="url" placeholder="https://" value="${esc(pic(e))}"><p id="ee" role="alert" style="color:var(--bad);min-height:24px;margin-top:10px"></p><button class="cta" data-a="exsave" data-v="${i}" style="margin-top:6px">Сохранить</button>${i < 0 ? "" : `<button class="gh w" style="margin-top:8px" data-a="dupex" data-v="${i}">Дублировать</button><button class="gh w" style="margin-top:8px;color:var(--bad)" data-a="exdel" data-v="${i}">Удалить из программы</button>`}`); },
+  exsave: i => {
+    const err = t => $("#ee").textContent = t, name = $("#en").value.trim(), sch = $("#es").value.trim(), video = $("#ev").value.trim(), p = $("#ep").value.trim(), step = num($("#et").value);
+    if (!name) return err("Напиши название"); if (!sch) return err("Напиши подходы и повторы, например 3×10"); if (!step) return err("Проверь шаг веса"); if ((video && !isUrl(video)) || (p && !isUrl(p))) return err("Ссылка должна начинаться с https://");
+    const n = copy(S.ed.prog), l = n[S.wk], o = l[i]; if (l.some((e, j) => j != i && e.name == name)) return err("Такое упражнение здесь уже есть");
+    const e = { machine: "", photo: "", ...o, name, scheme: sch, video: video || "https://drive.google.com/", step };
+    if (p != pic(o || {})) { e.photo = p; if (!p) e.machine = ""; }
+    if (o && o.name != name) { // прошлые результаты остаются под старым именем, помним его
+      const old = o.name, me = S.ed.uid == user.uid; e.aka = [...new Set([old, ...(o.aka || [])])].filter(x => x != name);
+      for (const w of Object.values(n)) for (const x of w) if (x.name == old) { x.name = name; x.aka = e.aka; }
+      if (me) { const it = S.cur?.session.items; if (it?.[old]) { it[name] = [...(it[name] || []), ...it[old]]; delete it[old]; } const xt = S.cur?.session.extra; if (xt?.[old]) { xt[name] = xt[old]; delete xt[old]; } if (S.cur?.currentExercise == old) S.cur.currentExercise = name; if (S.cur) saveDraft(); if (S.ex == old) S.ex = name; if (S.notes[old] && !S.notes[name]) { S.notes[name] = S.notes[old]; setDoc(doc(db, "users", user.uid, "config", "exerciseNotes"), { notes: { [name]: S.notes[old] }, updatedAt: Date.now() }, { merge: true }).catch(console.warn); } }
+    }
+    if (o) l[i] = e; else l.push(e); shut(); saveProg(n);
+  },
+  exdel: i => { const o = S.ed.prog, n = copy(o); n[S.wk].splice(i, 1); shut(); saveProg(n); toast("Упражнение удалено", undoProg(o)); },
+  delwk: () => { const o = S.ed.prog, n = copy(o); if (Object.keys(n).length < 2) return toast("Нужна хотя бы одна тренировка"); delete n[S.wk]; S.wk = null; saveProg(n); toast("Тренировка удалена из программы", undoProg(o)); },
+  newwk: () => { sheet('<h2 style="margin:0">Новая тренировка</h2><label for="nw">Название</label><input id="nw" placeholder="Например: Спина"><label for="ns">Подпись, необязательно</label><input id="ns" placeholder="Например: Акцент на широчайшие"><p id="ne" role="alert" style="color:var(--bad);min-height:24px;margin-top:10px"></p><button class="cta" data-a="wksave" data-v="">Создать</button>'); $("#nw").focus(); },
+  renwk: () => { sheet(`<h2 style="margin:0">Название тренировки</h2><label for="nw">Прошлые записи останутся под старым названием</label><input id="nw" value="${esc(S.wk)}"><label for="ns">Подпись</label><input id="ns" value="${esc(sub(S.wk, S.ed.subs))}" placeholder="Например: Акцент на ягодицы"><p id="ne" role="alert" style="color:var(--bad);min-height:24px;margin-top:10px"></p><button class="cta" data-a="wksave" data-v="1">Сохранить</button>`); },
+  wksave: r => { const t = $("#nw").value.trim(), o = S.ed.prog, n = {}; if (!t) return $("#ne").textContent = "Напиши название"; if (Object.keys(o).some(k => k.toLowerCase() == t.toLowerCase() && !(r && k == S.wk))) return $("#ne").textContent = "Такая тренировка уже есть"; for (const k in o) n[r && k == S.wk ? t : k] = copy(o[k]); if (!r) n[t] = []; const subs = { ...S.ed.subs, [t]: $("#ns").value.trim() }; if (r && t != S.wk) delete subs[S.wk]; S.wk = t; shut(); saveProg(n, subs); },
+  adj: v => { const [k, n] = v.split(","); S.set[k] = k == "goal" ? Math.min(7, Math.max(1, S.set.goal + +n)) : Math.min(300, Math.max(15, S.set.rest + n * 15)); ls.set(setKey(), S.set); draw(1); },
+  tog: k => { S.set[k] = !S.set[k]; ls.set(setKey(), S.set); draw(1); }, theme: v => { try { localStorage.setItem("wt_theme", v); } catch { } paint(); draw(1); },
+  exask: v => { const l = [...new Set([...S.hist.map(h => h.date), ...bodyDates()].map(d => d.slice(0, 7)))].sort().reverse(); sheet(`<h2 style="margin:0">Скачать в Excel</h2><label for="xm">Период</label><select id="xm"><option value="">За всё время</option>${l.map(m => `<option value="${m}" ${m == v ? "selected" : ""}>${MN[m.slice(5) - 1]} ${m.slice(0, 4)}</option>`).join("")}</select><p class="m" style="margin:12px 0 18px">Тренировки и замеры за период, заметки и программа целиком.</p><button class="cta" data-a="export">Скачать</button>`); },
+  export: async () => {
+    const m = $("#xm").value; shut();
+    toast("Готовлю файл…");
+    try {
+      if (!window.XLSX) await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"; s.onload = ok; s.onerror = no; document.head.append(s); });
+      const X = window.XLSX, b = X.utils.book_new(), add = (n, r) => X.utils.book_append_sheet(b, X.utils.aoa_to_sheet(r), n);
+      add("Тренировки", [["Дата", "Тренировка", "Упражнение", "Подход", "Вес", "Повторы"], ...S.hist.filter(h => h.date.startsWith(m)).flatMap(h => (h.items || []).flatMap(i => (i.sets || []).map(s => [h.date, h.workout, i.ex, s.setNo, s.weight, s.reps])))]);
+      add("Замеры", [["Дата", "Вес", ...BF.map(x => x[1])], ...bodyDates().filter(d => d.startsWith(m)).map(d => [d, S.body[d].weight, ...BF.map(([q]) => S.body[d][q])])]);
+      add("Заметки", [["Упражнение", "Заметка"], ...Object.entries(S.notes)]);
+      add("Программа", [["Тренировка", "Упражнение", "Схема", "Видео", "Тренажёр", "Фото"], ...Object.entries(S.prog).flatMap(([w, l]) => l.map(e => [w, e.name, e.scheme, e.video, e.machine, e.photo]))]);
+      X.writeFile(b, `tracker_${m || today()}.xlsx`); toast("Файл сохранён");
+    } catch (e) { console.warn(e); toast("Не получилось, нужен интернет"); }
+  },
+  install: async () => {
+    if (askInstall) { const a = askInstall; askInstall = null; a.prompt(); return; }
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+    sheet(`<h2 style="margin:0 0 10px">Добавить на экран телефона</h2><p>${ios ? "В Safari нажми «Поделиться», затем «На экран „Домой“»." : "В меню браузера ⋮ выбери «Установить приложение» или «Добавить на главный экран»."}</p>${ios ? '<p class="m" style="margin-top:10px">На iPhone в приложение с экрана нужно будет войти ещё раз.</p>' : ""}<button class="cta" style="margin-top:20px" data-a="shut">Понятно</button>`);
+  },
+  undo: () => { const u = undoFn; undoFn = null; $("#toast").classList.remove("on"); u?.(); }
+};
+const undoProg = (o, subs = S.ed.subs) => { const t = S.ed; return () => { if (S.ed === t) saveProg(o, subs); else toast("Открой ту же программу, чтобы вернуть"); }; };
+const clean = ({ program: p, order } = {}) => { const o = {}; if (p && typeof p == "object") for (const k of new Set([...(Array.isArray(order) ? order : []), ...Object.keys(p)])) if (Array.isArray(p[k])) o[k] = p[k].filter(e => e?.name); return o; };
+
+document.addEventListener("click", e => { if (e.target == D) return shut(); const b = e.target.closest("[data-a]"); if (b && !b.disabled) A[b.dataset.a]?.(b.dataset.v); });
+D.addEventListener("keydown", e => { if (e.key == "Enter" && e.target.tagName == "INPUT") { e.preventDefault(); D.querySelector(".cta")?.click(); } });
+document.addEventListener("submit", async e => {
+  e.preventDefault(); if (busy) return; const n = $("#nk").value.trim().toLowerCase(), p = $("#pw").value.trim(), err = t => { const x = $("#le"); if (x) x.textContent = t; };
+  if (!n || !p) return err("Заполни никнейм и пароль"); if (!DEMO && !NICKS[n]) return err("Неверный никнейм или пароль");
+  busy = true; err(""); try { await signInWithEmailAndPassword(auth, NICKS[n], p); } catch (x) { err(x?.code == "auth/network-request-failed" ? "Нет интернета" : x?.code == "auth/too-many-requests" ? "Слишком много попыток, подожди пару минут" : "Неверный никнейм или пароль"); } finally { busy = false; }
+});
+document.addEventListener("visibilitychange", () => { if (document.hidden) { if (S.cur && user && total()) saveDraft(); } else { if (view == "home") draw(1); if (["set", "rest"].includes(view)) awake(true); } });
+window.addEventListener("offline", net);
+window.addEventListener("online", () => { net(); if (user) for (const [id, x] of Object.entries(pending(user.uid))) writeSession(user.uid, id, x).catch(() => { }); });
+
+
+// ---------- демо ----------
+function demoApi() {
+  const I = {"squat": "https://martovskyii.github.io/tracker/%D0%BF%D1%80%D0%B8%D1%81%D0%B5%D0%B4%20%D0%B2%20%D1%81%D0%BC%D0%B8%D1%82%D0%B5.png", "legpress": "https://martovskyii.github.io/tracker/%D0%B6%D0%B8%D0%BC%20%D0%BF%D0%BB%D0%B0%D1%82%D1%84%D0%BE%D1%80%D0%BC%D1%8B.jpeg", "legcurl": "https://martovskyii.github.io/tracker/%D0%A1%D0%B3%D0%B8%D0%B1%D0%B0%D0%BD%D0%B8%D0%B5%20%D0%BD%D0%BE%D0%B3%20%D1%81%D0%B8%D0%B4%D1%8F.jpg", "legext": "https://martovskyii.github.io/tracker/%D0%A0%D0%B0%D0%B7%D0%B3%D0%B8%D0%B1%20%D1%81%D0%B8%D0%B4%D1%8F%20%D0%B2%20%D1%82%D1%80%D0%B5%D0%BD%D0%B0%D0%B6%D0%B5%CC%88%D1%80%D0%B5.jpg", "pulldown": "https://martovskyii.github.io/tracker/%D1%82%D1%8F%D0%B3%D0%B0%20%D0%B2%D0%B5%D1%80%D1%85%D0%BD%D0%B5%D0%B3%D0%BE%20%D0%B1%D0%BB%D0%BE%D0%BA%D0%B0.jpg", "dbpress": "https://martovskyii.github.io/tracker/%D0%B6%D0%B8%D0%BC%20%D0%B3%D0%B0%D0%BD%D1%82%D0%B5%D0%BB%D0%B5%D0%B8%CC%86%20%D1%81%D0%B8%D0%B4%D1%8F.jpg", "fly": "https://martovskyii.github.io/tracker/%D0%B1%D0%B0%D0%B1%D0%BE%D1%87%D0%BA%D0%B0.jpeg", "curl": "https://martovskyii.github.io/tracker/%D0%A1%D0%B3%D0%B8%D0%B1%D0%B0%D0%BD%D0%B8%D0%B5%20%D0%B3%D0%B0%D0%BD%D1%82%D0%B5%D0%BB%D0%B5%D0%B8%CC%86%20%D1%81%D1%82%D0%BE%D1%8F.jpg", "bridge": "https://martovskyii.github.io/tracker/%D0%AF%D0%B3%D0%BE%D0%B4%D0%B8%D1%87%D0%BD%D1%8B%D0%B8%CC%86%20%D0%BC%D0%BE%D1%81%D1%82%D0%B8%D0%BA.jpg", "rdl": "https://martovskyii.github.io/tracker/%D1%80%D1%83%D0%BC%D1%8B%D0%BD%D1%81%D0%BA%D0%B0%D1%8F%20%D1%82%D1%8F%D0%B3%D0%B0.jpg", "lunge": "https://martovskyii.github.io/tracker/%D0%B2%D1%8B%D0%BF%D0%B0%D0%B4%D1%8B%20%D0%B2%20%D1%81%D0%BC%D0%B8%D1%82%D0%B5.jpg"}, X = (name, scheme, w, step, img, note = "") => ({ name, scheme, w, step, img, note });
+  const P = {
+    "Ноги": [X("Присед в Смите", "4×10", 60, 5, "squat", "Стопы чуть впереди грифа"), X("Жим платформы", "3×10", 120, 10, "legpress"), X("Сгибание ног сидя", "3×12", 35, 5, "legcurl", "Спинка на 3"), X("Разгибание ног сидя", "3×15", 40, 5, "legext")],
+    "Вверх": [X("Тяга верхнего блока", "4×12", 50, 5, "pulldown"), X("Жим гантелей сидя", "3×8–12", 22, 2, "dbpress", "Спинка на 2 деления ниже"), X("Бабочка", "3×12", 35, 5, "fly"), X("Сгибание гантелей стоя", "3×12", 12, 2, "curl")],
+    "Ягодицы": [X("Ягодичный мостик", "4×12", 80, 5, "bridge"), X("Румынская тяга", "3×10", 50, 5, "rdl"), X("Выпады в Смите", "3×10 на ногу", 30, 5, "lunge")]
+  };
+  const M = new Map(), U = "users/demo/", day = n => { const d = new Date(); d.setDate(d.getDate() - n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  const program = Object.fromEntries(Object.entries(P).map(([k, l]) => [k, l.map(e => ({ name: e.name, scheme: e.scheme, step: e.step, video: "", machine: "", photo: I[e.img] }))]));
+  for (const u of ["demo", "8Jbaay5imHYxRfEuL7hpRVIKAhW2"]) M.set(`users/${u}/config/program`, { program, order: Object.keys(P) });
+  M.set("users/demo", { nick: "demo" });
+  M.set(U + "config/exerciseNotes", { notes: Object.fromEntries(Object.values(P).flat().filter(e => e.note).map(e => [e.name, e.note])) });
+  const N = Object.keys(P);
+  for (let i = 0; i < 18; i++) { // через 2-3 дня, веса постепенно растут
+    const w = N[(i + 1) % 3], k = Math.floor(i / 3), date = day(1 + Math.round(i * 2.4));
+    M.set(`${U}sessions/d${i}`, { date, month: date.slice(0, 7), workout: w, createdAt: 1000 - i, items: P[w].map((e, j) => ({ ex: e.name, sets: Array.from({ length: parseInt(e.scheme) }, (_, q) => ({ setNo: q + 1, weight: Math.max(e.step, e.w - e.step * Math.round(k * (j % 2 ? .5 : .8))), reps: Math.max(6, parseInt(e.scheme.split("×")[1]) - (q > 1 ? q - 1 : 0)) })) })) });
+  }
+  [[2, 78.4, 106, 38.5, 84, 99], [16, 79.1, 105, 38, 84.5, 100], [37, 79.9, 105, 38, 85.5, 100], [58, 80.6, 104, 37.5, 87, 101]].forEach(([n, weight, chest, biceps, waist, hips]) => M.set(U + "bodyWeekly/" + day(n), { weight, chest, biceps, waist, hips }));
+  const ok = () => Promise.resolve(), no = () => { }, usr = { uid: "demo" }, snap = p => ({ id: p.split("/").pop(), exists: () => M.has(p), data: () => structuredClone(M.get(p)) });
+  let cb;
+  return {
+    initializeApp: no, getAuth: no, getFirestore: no, setPersistence: ok, deleteField: no, waitForPendingWrites: ok, enableMultiTabIndexedDbPersistence: ok, enableIndexedDbPersistence: ok,
+    onAuthStateChanged: (a, f) => { cb = f; f(usr); }, signInWithEmailAndPassword: async () => cb(usr), signOut: async () => cb(null),
+    collection: (_, ...p) => ({ path: p.join("/") }),
+    doc: (a, ...p) => { const path = p.length ? p.join("/") : `${a.path}/n${Date.now()}`; return { path, id: path.split("/").pop() }; },
+    getDoc: async d => snap(d.path), getDocFromCache: no, getDocsFromCache: no, getDocs: async c => ({ docs: [...M.keys()].filter(k => k.startsWith(c.path + "/")).map(snap) }),
+    setDoc: async (d, v, o) => { M.set(d.path, structuredClone(o?.merge ? { ...M.get(d.path), ...v } : v)); }, deleteDoc: async d => { M.delete(d.path); },
+    writeBatch: () => { const q = []; return { delete: d => q.push(() => M.delete(d.path)), set: (d, v) => q.push(() => M.set(d.path, v)), commit: async () => q.forEach(f => f()) }; }
+  };
+}
+
+// ---------- вход ----------
+paint(); draw();
+await setPersistence(auth, browserLocalPersistence).catch(console.warn);
+onAuthStateChanged(auth, async u => {
+  const no = ++loadNo; clearInterval(timer); shut(); $("#toast").classList.remove("on"); undoFn = null;
+  user = u; S = fresh(); // ничего от прошлого пользователя
+  if (!u) return go("login");
+  go("boot");
+  try {
+    // При плохой связи не ждём сервер дольше 3 секунд, если на телефоне уже есть полная копия
+    const cfg = c => doc(db, "users", u.uid, "config", c), col = c => collection(db, "users", u.uid, c), soft = p => p.catch(e => (console.warn(e), null));
+    const read = (one, many) => Promise.all([one(cfg("program")), soft(one(cfg("exerciseNotes"))), soft(one(doc(db, "users", u.uid))), many(col("sessions")), many(col("bodyWeekly"))]);
+    const synced = `wt_synced_${u.uid}`, hasCopy = !!ls.get(synced, 0), server = read(getDoc, getDocs), local = x => x?.metadata?.fromCache;
+    server.catch(() => { });
+    let got = hasCopy ? await Promise.race([server.catch(() => null), new Promise(r => setTimeout(r, 3000, null))]) : await server;
+    const late = !got; if (late) got = await read(getDocFromCache, getDocsFromCache);
+    if (no != loadNo) return;
+    if (!hasCopy && [got[0], got[3], got[4]].some(local)) throw new Error("no full copy yet"); // пустая память - не пустая история
+    const apply = ([pr, nt, pf, hs, bd]) => {
+      S.prog = pr.exists() ? clean(pr.data()) : {}; S.subs = (pr.exists() && pr.data().subs) || {}; S.ed = { who: "me", uid: u.uid, prog: S.prog, subs: S.subs };
+      S.notes = nt?.exists() ? { ...nt.data().notes } : {}; S.notesAt = nt?.exists() ? nt.data().updatedAt : null;
+      S.nick = (pf?.exists() && pf.data().nick) || Object.keys(NICKS).find(k => NICKS[k] == u.email) || "Профиль";
+      const m = new Map(hs.docs.map(d => [d.id, { ...d.data(), id: d.id }]));
+      for (const [id, x] of Object.entries(pending(u.uid))) m.set(id, { ...x, id });
+      S.hist = sortH([...m.values()].filter(h => h.date)); S.body = {}; bd.docs.forEach(d => S.body[d.id] = d.data());
+      if (![pr, hs, bd].some(local)) ls.set(synced, Date.now());
+      keepImages();
+    };
+    apply(got);
+    for (const [id, x] of Object.entries(pending(u.uid))) writeSession(u.uid, id, x).catch(() => { });
+    track(waitForPendingWrites(db));
+    // сервер ответил позже: обновляем, только если человек ещё ничего не начал
+    if (late) server.then(g => { if (no == loadNo && view == "home" && !S.cur && !D.open) { apply(g); S.day = S.prog[S.day] ? S.day : suggest(); draw(1); } }, () => { });
+    S.set = { ...S.set, ...ls.get(setKey(), {}) };
+    const d = ls.get(draftKey(), null); if (d?.session?.workout && Object.values(d.session.items || {}).some(x => x?.length)) { S.cur = { session: d.session, currentExercise: d.currentExercise }; prefill(); }
+    go("home");
+  } catch (e) { console.error(e); if (no == loadNo) go("fail"); }
+});
+</script>
+</body></html>
