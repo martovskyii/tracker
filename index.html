@@ -1373,6 +1373,7 @@ input:focus, select:focus, textarea:focus{
   <div class="loadingInner">
     <div class="spinner" aria-hidden="true"></div>
     <div class="loadingText">Проверяю вход…</div>
+    <button type="button" class="btn primary" id="bootRetry" style="display:none;margin-top:14px" onclick="location.reload()">Повторить</button>
   </div>
 </div>
 
@@ -1722,6 +1723,7 @@ input:focus, select:focus, textarea:focus{
     query,
     orderBy,
     deleteDoc,
+    deleteField,
     writeBatch,
     enableMultiTabIndexedDbPersistence,
     enableIndexedDbPersistence,
@@ -1813,6 +1815,9 @@ input:focus, select:focus, textarea:focus{
   let EX_NOTES = {}; // { [exerciseName]: string }
   let EX_NOTES_UPDATED_AT = null;
   let exNoteSaveTimer = null;
+  let pendingNote = null;  // { uid, exName, text }
+  let editingSet = null;   // подход, открытый на редактирование
+  let finishing = false;
   let syncDocUnsub = null;
   let syncHasPendingWrites = false;
   let programIdSeq = 1;
@@ -1905,7 +1910,7 @@ function showUndoToast(message, payload) {
   if (!toast) return;
 
   el("toastMsg").textContent = message;
-  toast.style.display = "";
+  toast.style.display = "block"; // в CSS по умолчанию none
 
   undoPayload = payload;
 
@@ -1924,6 +1929,25 @@ el("toastUndoBtn")?.addEventListener("click", () => {
   el("toast").style.display = "none";
   if (undoTimer) clearTimeout(undoTimer);
 });
+
+function hideUndoToast() {
+  if (undoTimer) clearTimeout(undoTimer);
+  undoTimer = null;
+  undoPayload = null;
+  const toast = el("toast");
+  if (toast) toast.style.display = "none";
+}
+
+// Firestore отдаёт промис записи только после ответа сервера: офлайн он «висит».
+// Запись при этом уже лежит в локальной очереди, поэтому долго не ждём.
+async function commitWrite(promise, waitMs = 5000) {
+  promise.catch((e) => console.warn("write rejected:", e));
+  if (!navigator.onLine) return "queued";
+  return Promise.race([
+    promise.then(() => "ok"),
+    new Promise((res) => setTimeout(() => res("queued"), waitMs))
+  ]);
+}
 
 function show(id, yes = true) {
   const n = el(id);
@@ -2164,6 +2188,7 @@ function setLoading(on, text = "Загрузка") {
 
   const t = scr?.querySelector?.(".loadingText");
   if (t) t.textContent = text;
+  show("bootRetry", false);
 
   document.body.style.overflow = on ? "hidden" : "";
 }
@@ -2268,12 +2293,12 @@ async function upsertBodyWeekly(dateISO, payload) {
     return;
   }
 
-  const prev = bodyWeeklyMap[dateISO] || {};
-  const next = { ...prev, ...cleaned, updatedAt: Date.now() };
+  const patch = { ...cleaned, updatedAt: Date.now() };
 
   // ✅ ключ документа = выбранная дата
-  await setDoc(doc(db, "users", user.uid, "bodyWeekly", dateISO), next, { merge: true });
-  bodyWeeklyMap[dateISO] = next;
+  await commitWrite(setDoc(doc(db, "users", user.uid, "bodyWeekly", dateISO), patch, { merge: true }));
+  bodyWeeklyMap[dateISO] = { ...(bodyWeeklyMap[dateISO] || {}), ...patch };
+  return true;
 }
 
 async function clearBodyWeeklyAll() {
@@ -2285,13 +2310,34 @@ async function clearBodyWeeklyAll() {
   const col = collection(db, "users", user.uid, "bodyWeekly");
   const snap = await getDocs(col);
 
+  if (snap.empty) return;
+
+  const uid = user.uid;
+  const backup = snap.docs.map(d => [d.id, d.data()]);
   const batch = writeBatch(db);
   snap.forEach(d => {
-    batch.delete(doc(db, "users", user.uid, "bodyWeekly", d.id));
+    batch.delete(doc(db, "users", uid, "bodyWeekly", d.id));
   });
-  await batch.commit();
+  await commitWrite(batch.commit());
 
   bodyWeeklyMap = {};
+
+  showUndoToast("Замеры удалены", {
+    undo: async () => {
+      if (user?.uid !== uid) return;
+      try {
+        const back = writeBatch(db);
+        backup.forEach(([id, data]) => back.set(doc(db, "users", uid, "bodyWeekly", id), data));
+        await commitWrite(back.commit());
+        await loadBodyWeekly();
+        renderBodyWeightChart();
+        renderBodyMeasTable();
+      } catch (e) {
+        console.error(e);
+        alert("Не удалось вернуть замеры.");
+      }
+    }
+  });
 }
 
 // ✅ delete one DATE row (one doc)
@@ -2302,7 +2348,7 @@ async function deleteBodyWeeklyByMonday(dateISO) {
   if (!ok) return;
 
   try {
-    await deleteDoc(doc(db, "users", user.uid, "bodyWeekly", dateISO));
+    await commitWrite(deleteDoc(doc(db, "users", user.uid, "bodyWeekly", dateISO)));
     delete bodyWeeklyMap[dateISO];
 
     renderBodyWeightChart();
@@ -2496,7 +2542,14 @@ async function deleteBodyWeeklyByMonday(dateISO) {
       hips:   toNumOrNull(el("bodyHips")?.value)
     };
 
-    await upsertBodyWeekly(dateISO, payload);
+    try {
+      const saved = await upsertBodyWeekly(dateISO, payload);
+      if (!saved) return;
+    } catch (e) {
+      console.error(e);
+      alert("Не удалось сохранить замеры. Данные остались в полях, попробуй ещё раз.");
+      return;
+    }
 
     if (el("bodyWeight")) el("bodyWeight").value = "";
     if (el("bodyChest")) el("bodyChest").value = "";
@@ -2509,7 +2562,12 @@ async function deleteBodyWeeklyByMonday(dateISO) {
   });
 
   el("bodyClearBtn")?.addEventListener("click", async () => {
-    await clearBodyWeeklyAll();
+    try {
+      await clearBodyWeeklyAll();
+    } catch (e) {
+      console.error(e);
+      alert("Не удалось очистить замеры.");
+    }
     renderBodyWeightChart();
     renderBodyMeasTable();
   });
@@ -2587,8 +2645,71 @@ async function deleteBodyWeeklyByMonday(dateISO) {
     btn.textContent = hasDraft() ? "Продолжить тренировку" : "Начать тренировку";
   }
 
+  function draftSetsCount(d) {
+    return Object.values(d?.session?.items || {}).reduce((n, sets) => n + (sets || []).length, 0);
+  }
+
+  // Всё, что относится к конкретному пользователю. Черновик остаётся в localStorage под его uid.
+  function resetUserWorkoutState() {
+    session = { date: todayISO(), workout: null, items: {} };
+    currentWorkout = null;
+    currentExercise = null;
+    editingSet = null;
+    bodyWeeklyMap = {};
+    setDeltaAdd(0);
+    hideUndoToast();
+    if (el("weight")) el("weight").value = 0;
+    if (el("reps")) el("reps").value = 12;
+    if (el("setNo")) el("setNo").value = 1;
+    ["bodyWeight", "bodyChest", "bodyBiceps", "bodyWaist", "bodyHips"].forEach(id => {
+      if (el(id)) el(id).value = "";
+    });
+  }
+
+  // ---------------------------
+  // Копия завершённой тренировки до подтверждения сервером
+  // ---------------------------
+  function pendingKey(uid) { return `wt_pending_${uid}`; }
+
+  function readPending(uid) {
+    try { return JSON.parse(localStorage.getItem(pendingKey(uid)) || "{}") || {}; }
+    catch (e) { return {}; }
+  }
+
+  function setPending(uid, id, payload) {
+    const all = readPending(uid);
+    if (payload) all[id] = payload;
+    else delete all[id];
+    try {
+      if (Object.keys(all).length) localStorage.setItem(pendingKey(uid), JSON.stringify(all));
+      else localStorage.removeItem(pendingKey(uid));
+    } catch (e) {
+      console.warn("pending save failed:", e);
+    }
+  }
+
+  // id документа постоянный, поэтому повторная запись не создаёт дубль
+  function writeSession(uid, id, payload) {
+    setPending(uid, id, payload);
+    const p = setDoc(doc(db, "users", uid, "sessions", id), payload);
+    p.then(() => setPending(uid, id, null), () => { });
+    return p;
+  }
+
+  function retryPendingSessions(uid) {
+    for (const [id, payload] of Object.entries(readPending(uid))) {
+      writeSession(uid, id, payload).catch((e) => console.warn("pending retry failed:", e));
+    }
+  }
+
+  function sortSessions(list) {
+    return list.sort((a, b) =>
+      String(b.date || "").localeCompare(String(a.date || "")) || (b.createdAt || 0) - (a.createdAt || 0));
+  }
+
   function resumeFromDraft(draft) {
     if (!draft?.session?.workout) return;
+    editingSet = null;
 
     session = draft.session;
     currentWorkout = draft.currentWorkout || session.workout;
@@ -2624,7 +2745,9 @@ async function deleteBodyWeeklyByMonday(dateISO) {
 
   window.addEventListener("beforeunload", () => {
     if (user && session?.workout) saveDraft();
+    flushExerciseNote();
   });
+  window.addEventListener("pagehide", () => flushExerciseNote());
 
   // ---------------------------
   // Theme
@@ -2664,11 +2787,11 @@ async function deleteBodyWeeklyByMonday(dateISO) {
     if (!uid) throw new Error("missing-uid");
     if (uid !== user.uid && !isAdminLocal()) throw new Error("forbidden-program-write");
     const ref = doc(db, "users", uid, "config", "program");
-    await setDoc(ref, {
+    await commitWrite(setDoc(ref, {
       program: programObj,
       updatedAt: Date.now(),
       updatedBy: user.uid
-    }); // без merge
+    })); // без merge
   }
 
   function validateProgramShape(p) {
@@ -2769,6 +2892,7 @@ async function deleteBodyWeeklyByMonday(dateISO) {
   function resetProgramEditorState(key) {
     const st = PROGRAM_EDITORS[key];
     if (!st) return;
+    st.loadedUid = "";
     st.targetUid = key === "self" ? (user?.uid || null) : (el("adminUserSelect")?.value || "");
     st.ui = null;
     st.filter = "";
@@ -3210,6 +3334,7 @@ async function deleteBodyWeeklyByMonday(dateISO) {
     if (!st) return;
     const targetUid = getAdminTargetUid();
     if (!targetUid) return adminMsg("Выбери пользователя", true);
+    if (st.loadedUid !== targetUid) return adminMsg("Сначала загрузи программу выбранного пользователя.", true);
 
     const parsed = parseAdminProgramJson();
     if (parsed.err) return adminMsg(parsed.err, true);
@@ -3332,23 +3457,29 @@ async function deleteBodyWeeklyByMonday(dateISO) {
   }
 
   function scheduleSaveExerciseNote(exName, noteText) {
+    if (!user) return;
+    if (pendingNote && pendingNote.exName !== exName) flushExerciseNote();
     if (exNoteSaveTimer) clearTimeout(exNoteSaveTimer);
-    exNoteSaveTimer = setTimeout(() => {
-      saveExerciseNote(exName, noteText);
-    }, 500);
+    pendingNote = { uid: user.uid, exName, text: String(noteText ?? "") };
+    exNoteSaveTimer = setTimeout(flushExerciseNote, 500);
   }
 
-  async function saveExerciseNote(exName, noteText) {
+  function flushExerciseNote() {
+    if (exNoteSaveTimer) clearTimeout(exNoteSaveTimer);
+    exNoteSaveTimer = null;
+    const p = pendingNote;
+    pendingNote = null;
+    if (!p || user?.uid !== p.uid) return;
+    saveExerciseNote(p.exName, p.text).catch((e) => console.warn("note save failed:", e));
+  }
+
+  // Пишем только одну заметку, чтобы не затирать остальные старой копией
+  async function saveExerciseNote(exName, text) {
     if (!user || !exName) return;
-    const text = String(noteText ?? "");
-    if (text === "") delete EX_NOTES[exName];
-    else EX_NOTES[exName] = text;
-
     EX_NOTES_UPDATED_AT = Date.now();
-
     const ref = doc(db, "users", user.uid, "config", "exerciseNotes");
     await setDoc(ref, {
-      notes: { ...EX_NOTES },
+      notes: { [exName]: text === "" ? deleteField() : text },
       updatedAt: EX_NOTES_UPDATED_AT
     }, { merge: true });
   }
@@ -3425,7 +3556,7 @@ async function deleteBodyWeeklyByMonday(dateISO) {
     try {
       const qy = query(collection(db, "users", user.uid, "sessions"), orderBy("date", "desc"));
       const snap = await getDocs(qy);
-      history = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      history = sortSessions(snap.docs.map(d => ({ ...d.data(), id: d.id })));
     } catch (e) {
       console.warn("loadHistory failed (offline/cache?):", e);
     }
@@ -3438,7 +3569,8 @@ async function deleteBodyWeeklyByMonday(dateISO) {
     if (!ok) return;
 
     try {
-      await deleteDoc(doc(db, "users", user.uid, "sessions", sessionId));
+      setPending(user.uid, sessionId, null);
+      await commitWrite(deleteDoc(doc(db, "users", user.uid, "sessions", sessionId)));
 
       await loadHistory();
       await loadBodyWeekly();
@@ -3486,10 +3618,10 @@ async function deleteBodyWeeklyByMonday(dateISO) {
       return;
     }
 wrap.innerHTML = names.map(name => `
-  <div class="workoutCard" data-workout="${name}">
+  <div class="workoutCard" data-workout="${escapeHtml(name)}">
     <div class="workoutHead">
       <div class="workoutMeta">
-        <h3>${name}</h3>
+        <h3>${escapeHtml(name)}</h3>
         <div class="muted">${workoutSubtitle(name)}</div>
       </div>
     </div>
@@ -3532,6 +3664,14 @@ wrap.querySelectorAll(".workoutCard").forEach(card => {
   }
 
   function startWorkout(w) {
+    const draft = loadDraft();
+    const draftSets = draftSetsCount(draft);
+    if (draftSets) {
+      const ok = confirm(`Есть незаконченная тренировка «${draft.session.workout}» от ${fmt(draft.session.date)}, подходов: ${draftSets}.\n\nОК - удалить её и начать новую.\nОтмена - продолжить незаконченную.`);
+      if (!ok) { resumeFromDraft(draft); return; }
+    }
+
+    editingSet = null;
     currentWorkout = w;
     session = { date: todayISO(), workout: w, items: {} };
 
@@ -3558,6 +3698,7 @@ wrap.querySelectorAll(".workoutCard").forEach(card => {
   }
 
   function selectExercise(name) {
+    editingSet = null;
     currentExercise = name;
     document.querySelectorAll("#exPills .pill").forEach(p => {
       p.classList.toggle("active", p.textContent === name);
@@ -3630,11 +3771,17 @@ function renderExercise(resetSetNo = false) {
     const sets = session.items[ex.name] || [];
     const next = sets.length ? (Math.max(...sets.map(s => Number(s.setNo || 0))) + 1) : 1;
     el("setNo").value = next;
+
+    // вес и повторы от другого упражнения не переносим
+    const lastSet = sets[sets.length - 1];
+    el("weight").value = lastSet ? lastSet.weight : 0;
+    el("reps").value = lastSet ? lastSet.reps : 12;
+    setDeltaAdd(0);
   }
 
   renderSetsTable();
   renderPrevBox();
-  autoFillFromPrevIfDefault();
+  if (!(session.items[ex.name] || []).length) autoFillFromPrevIfDefault();
 }
 
 
@@ -3843,8 +3990,12 @@ el("saveSet")?.addEventListener("click", () => {
   if (!Number.isFinite(reps) || reps < 0) return alert("Некорректные повторы");
 
   if (!session.items[ex.name]) session.items[ex.name] = [];
-  session.items[ex.name].push({ setNo, weight: finalWeight, reps });
-  session.items[ex.name].sort((a, b) => a.setNo - b.setNo);
+  const sets = session.items[ex.name];
+  const editIdx = editingSet ? sets.indexOf(editingSet) : -1;
+  if (editIdx >= 0) sets[editIdx] = { setNo, weight: finalWeight, reps };
+  else sets.push({ setNo, weight: finalWeight, reps });
+  editingSet = null;
+  sets.sort((a, b) => a.setNo - b.setNo);
 
   renderSetsTable();
   saveDraft();
@@ -3853,13 +4004,15 @@ el("saveSet")?.addEventListener("click", () => {
   setDeltaAdd(0);
 
   // следующий номер подхода
-  el("setNo").value = setNo + 1;
+  el("setNo").value = Math.max(...sets.map(s => Number(s.setNo || 0))) + 1;
+  renderPrevBox();
 });
 
   function renderSetsTable() {
     const ex = getExObj();
     const wrap = el("setsTableWrap");
     if (!wrap) return;
+    if (el("saveSet")) el("saveSet").textContent = editingSet ? "Сохранить изменения" : "Сохранить подход";
 
     if (!ex) {
       wrap.innerHTML = `<div class="muted">—</div>`;
@@ -3884,7 +4037,7 @@ el("saveSet")?.addEventListener("click", () => {
         </thead>
         <tbody>
           ${sets.map((s, idx) => `
-            <tr data-idx="${idx}">
+            <tr data-idx="${idx}"${s === editingSet ? ' style="opacity:.55"' : ""}>
               <td>${s.setNo}</td>
               <td>${s.weight} кг</td>
               <td>${s.reps}</td>
@@ -3912,6 +4065,7 @@ el("saveSet")?.addEventListener("click", () => {
         if (!src) return;
 
         if (act === "del") {
+          if (editingSet === src) editingSet = null;
           sets.splice(idx, 1);
           session.items[ex.name] = sets;
           renderSetsTable();
@@ -3927,12 +4081,12 @@ el("saveSet")?.addEventListener("click", () => {
           el("setNo").value = src.setNo;
           el("weight").value = src.weight;
           el("reps").value = src.reps;
+          setDeltaAdd(0);
 
-          sets.splice(idx, 1);
-          session.items[ex.name] = sets;
+          // подход остаётся в списке, пока изменения не сохранены
+          editingSet = src;
           renderSetsTable();
-
-          saveDraft();
+          renderPrevBox();
           return;
         }
       });
@@ -3945,34 +4099,66 @@ el("saveSet")?.addEventListener("click", () => {
   el("finishBtn")?.addEventListener("click", async () => {
     if (!user || !session.workout) { setActiveTabUI("dashboard"); return; }
 
-    const items = Object.entries(session.items).map(([ex, sets]) => ({ ex, sets }));
-    const payload = {
-      date: session.date,
-      month: monthKey(session.date),
-      workout: session.workout,
-      items,
-      createdAt: Date.now()
-    };
+    if (finishing) return;
 
-    try {
-      await addDoc(collection(db, "users", user.uid, "sessions"), payload);
-      await queueSyncTouch();
-      showSuccessOverlay({ offline: !navigator.onLine });
+    const items = Object.entries(session.items)
+      .filter(([, sets]) => (sets || []).length)
+      .map(([ex, sets]) => ({ ex, sets }));
 
+    const closeSession = () => {
       clearDraft();
-
+      editingSet = null;
       currentWorkout = null;
       currentExercise = null;
       session = { date: todayISO(), workout: null, items: {} };
+    };
 
-      await loadHistory();
+    if (!items.length) {
+      if (!confirm("В тренировке нет ни одного подхода. Закрыть её без сохранения?")) return;
+      closeSession();
+      renderDashboard();
+      setActiveTabUI("dashboard");
+      return;
+    }
+
+    const uid = user.uid;
+    const btn = el("finishBtn");
+    finishing = true;
+    if (btn) btn.disabled = true;
+
+    try {
+      if (!session.id) {
+        session.id = doc(collection(db, "users", uid, "sessions")).id;
+        saveDraft();
+      }
+      const id = session.id;
+      const payload = {
+        date: session.date,
+        month: monthKey(session.date),
+        workout: session.workout,
+        items,
+        createdAt: Date.now()
+      };
+
+      const write = writeSession(uid, id, payload);
+      queueSyncTouch(); // не ждём: офлайн ответа не будет
+      const state = await commitWrite(write);
+      if (user?.uid !== uid) return;
+
+      showSuccessOverlay({ offline: state !== "ok" });
+      closeSession();
+
+      history = sortSessions([{ ...payload, id }, ...history.filter(h => h.id !== id)]);
       renderDashboard();
       renderHistory();
       renderProgress();
       setActiveTabUI("dashboard");
     } catch (e) {
       console.error(e);
-      alert("Не удалось сохранить. Проверь Rules/доступ.");
+      alert("Не удалось сохранить. Тренировка осталась в черновике, попробуй ещё раз.");
+    } finally {
+      finishing = false;
+      if (btn) btn.disabled = false;
     }
   });
 
@@ -4015,7 +4201,7 @@ el("saveSet")?.addEventListener("click", () => {
         lastWrap.textContent = "Пока нет записей.";
       } else {
         lastWrap.innerHTML = `
-          <div style="font-weight:900">${last.workout}</div>
+          <div style="font-weight:900">${escapeHtml(last.workout)}</div>
           <div class="muted">${fmt(last.date)} • Упражнений: ${(last.items || []).length}</div>
         `;
       }
@@ -4151,7 +4337,7 @@ el("saveSet")?.addEventListener("click", () => {
       const body = (t.items || []).map(it => {
         const line = (it.sets || []).map(s => `${s.setNo}: ${s.weight}кг×${s.reps}`).join(" • ");
         return `<div style="margin-top:10px">
-          <div style="font-weight:900;font-size:13px">${it.ex}</div>
+          <div style="font-weight:900;font-size:13px">${escapeHtml(it.ex)}</div>
           <div class="muted" style="margin-top:2px">${line || "—"}</div>
         </div>`;
       }).join("");
@@ -4160,7 +4346,7 @@ el("saveSet")?.addEventListener("click", () => {
         <div class="card">
           <div style="display:flex;justify-content:space-between;gap:10px;align-items:center">
             <div>
-              <div style="font-weight:900">${t.workout}</div>
+              <div style="font-weight:900">${escapeHtml(t.workout)}</div>
               <div class="muted">${fmt(t.date)}</div>
             </div>
             <button class="btn secondary delSessionBtn"
@@ -4212,6 +4398,14 @@ el("saveSet")?.addEventListener("click", () => {
     return rows;
   }
 
+  function buildProgramRowsAll() {
+    const rows = [["workout", "exercise", "scheme", "video", "machine", "photo"]];
+    Object.entries(PROGRAM || {}).forEach(([w, list]) => {
+      (list || []).forEach(ex => rows.push([w, ex.name, ex.scheme, ex.video, ex.machine, ex.photo]));
+    });
+    return rows;
+  }
+
   function exportXlsxAll() {
     const wb = XLSX.utils.book_new();
     const wsWorkouts = XLSX.utils.aoa_to_sheet(buildWorkoutsRowsAll());
@@ -4220,6 +4414,7 @@ el("saveSet")?.addEventListener("click", () => {
     XLSX.utils.book_append_sheet(wb, wsWorkouts, "Workouts");
     XLSX.utils.book_append_sheet(wb, wsBody, "Body");
     XLSX.utils.book_append_sheet(wb, wsNotes, "Notes");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(buildProgramRowsAll()), "Program");
     XLSX.writeFile(wb, `workout_tracker_export_${todayISO()}.xlsx`);
   }
 
@@ -4240,6 +4435,7 @@ el("saveSet")?.addEventListener("click", () => {
       if (!byWorkout.has(w)) byWorkout.set(w, new Map());
       const exMap = byWorkout.get(w);
       for (const it of (h.items || [])) {
+        if (!(it.sets || []).length) continue;
         const best = Math.max(...(it.sets || []).map(s => Number(s.weight || 0)), 0);
         if (!exMap.has(it.ex)) exMap.set(it.ex, []);
         exMap.get(it.ex).push({ ex: it.ex, date: h.date, best });
@@ -4343,8 +4539,16 @@ function renderProgress() {
     const st = PROGRAM_EDITORS[key];
     if (!st) return;
 
+    // пока программа этого пользователя не загружена, сохранять в него нельзя
+    st.loadedUid = "";
+    st.ui = null;
+    st.dirty = false;
+    if (key === "admin") setAdminJsonText("", { updateSnapshot: true, uid });
+
     try {
       const program = await loadProgramDoc(uid);
+      if (key === "admin" && getAdminTargetUid() !== uid) return; // уже выбрали другого
+      st.loadedUid = uid;
       if (!program) {
         if (fallbackDefault) {
           st.targetUid = uid;
@@ -4381,7 +4585,9 @@ function renderProgress() {
       setProgramEditorStatus(key, "Загружено.");
     } catch (e) {
       console.error(e);
+      if (key === "admin" && getAdminTargetUid() !== uid) return;
       setProgramEditorStatus(key, "Не удалось загрузить (проверь Rules/доступ).", true);
+      if (key === "admin") adminMsg("Не удалось загрузить программу. Нажми «Загрузить» ещё раз.", true);
     }
   }
 
@@ -4391,6 +4597,9 @@ function renderProgress() {
     const targetUid = key === "self" ? user?.uid : st.targetUid;
     if (!targetUid) return setProgramEditorStatus(key, "Не выбран пользователь.", true);
     if (key === "admin" && !isAdminLocal()) return setProgramEditorStatus(key, "Нет доступа.", true);
+    if (key === "admin" && (st.loadedUid !== targetUid || getAdminTargetUid() !== targetUid)) {
+      return setProgramEditorStatus(key, "Сначала загрузи программу выбранного пользователя.", true);
+    }
 
     const uiErr = validateProgramUI(st.ui);
     if (uiErr) return setProgramEditorStatus(key, uiErr, true);
@@ -4638,6 +4847,7 @@ function renderProgress() {
 
   el("adminCopyDefaultBtn")?.addEventListener("click", () => {
     if (!isAdminLocal()) return adminMsg("Нет доступа", true);
+    if (!PROGRAM_EDITORS.admin.ui) return adminMsg("Сначала загрузи программу пользователя.", true);
     handleProgramEditorGlobalAction("admin", "copy-default");
     setAdminJsonFromLegacy(DEFAULT_PROGRAM);
     adminMsg("Дефолт вставлен. Нажми «Сохранить» (визуально или JSON).");
@@ -4671,6 +4881,7 @@ onAuthStateChanged(auth, async (u) => {
     if (!u) {
       detachSyncDocWatcher();
       user = null;
+      resetUserWorkoutState();
       profile = null;
       history = [];
       PROGRAM = DEFAULT_PROGRAM;
@@ -4688,16 +4899,20 @@ onAuthStateChanged(auth, async (u) => {
       return;
     }
 
+    if (user?.uid !== u.uid) {
+      resetUserWorkoutState();
+      history = [];
+      EX_NOTES = {};
+    }
     user = u;
+    retryPendingSessions(user.uid);
     syncHasPendingWrites = false;
     updateOnlineBadge();
 
     // program
     let loaded = await loadProgramDoc(user.uid);
-    if (!loaded) {
-      await saveProgramDoc(user.uid, DEFAULT_PROGRAM);
-      loaded = DEFAULT_PROGRAM;
-    }
+    // дефолт только показываем: в базу он попадёт, когда пользователь сам нажмёт «Сохранить»
+    if (!loaded) loaded = cloneJson(DEFAULT_PROGRAM);
     PROGRAM = loaded;
     PROGRAM_EDITORS.self.targetUid = user.uid;
     PROGRAM_EDITORS.self.ui = legacyProgramToUI(PROGRAM);
@@ -4707,7 +4922,10 @@ onAuthStateChanged(auth, async (u) => {
     PROGRAM_EDITORS.self.statusError = false;
     PROGRAM_EDITORS.self.loadedAt = Date.now();
 
+    // в редакторе сейчас программа самого админа, значит и выбран должен быть он
+    if (isAdminLocal() && el("adminUserSelect")) el("adminUserSelect").value = user.uid;
     PROGRAM_EDITORS.admin.targetUid = el("adminUserSelect")?.value || "";
+    PROGRAM_EDITORS.admin.loadedUid = isAdminLocal() ? user.uid : "";
     PROGRAM_EDITORS.admin.ui = isAdminLocal() ? legacyProgramToUI(PROGRAM) : null;
     PROGRAM_EDITORS.admin.filter = PROGRAM_EDITORS.admin.filter || "";
     PROGRAM_EDITORS.admin.dirty = false;
@@ -4731,7 +4949,11 @@ onAuthStateChanged(auth, async (u) => {
     attachSyncDocWatcher(user.uid);
 
     // exercise notes
-    await loadExerciseNotes();
+    try {
+      await loadExerciseNotes();
+    } catch (e) {
+      console.warn("loadExerciseNotes failed:", e);
+    }
 
     // history
     await loadHistory();
@@ -4767,11 +4989,18 @@ onAuthStateChanged(auth, async (u) => {
   } catch (err) {
     console.error("Auth init failed:", err);
 
-    setLoading(false);
-
-    show("screenLogin", true);
+    if (user) {
+      // вход есть, не загрузились данные: не выдаём это за выход из аккаунта
+      setLoading(true, "Не удалось загрузить данные. Проверь интернет.");
+      show("bootRetry", true);
+      show("logoutBtn", true);
+      setSub("Нет связи");
+    } else {
+      setLoading(false);
+      show("screenLogin", true);
+      setSub("Вход");
+    }
     show("screenApp", false);
-    setSub("Вход");
     resetProgramEditorState("self");
     resetProgramEditorState("admin");
     detachSyncDocWatcher();
@@ -4812,6 +5041,8 @@ onAuthStateChanged(auth, async (u) => {
   });
 
   el("logoutBtn")?.addEventListener("click", async () => {
+    if (session?.workout) saveDraft();
+    flushExerciseNote();
     await signOut(auth);
 
     if (el("nick")) el("nick").value = "";
@@ -5122,7 +5353,7 @@ service cloud.firestore {
 <div class="toast" id="toast">
   <div class="toastRow">
     <div class="toastMsg" id="toastMsg">Удалено</div>
-    <button class="toastBtn" id="toastUndoBtn">UNDO (5s)</button>
+    <button class="toastBtn" id="toastUndoBtn">Отменить</button>
   </div>
 </div>
 
