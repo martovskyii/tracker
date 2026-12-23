@@ -45,6 +45,10 @@ nav button{position:relative;z-index:1}nav .on,.seg .on{background:none;position
 svg circle{transform-box:fill-box;transform-origin:center}#fill{transition:transform .25s linear}.v-boot .big{animation:breath .9s ease-in-out infinite alternate}@keyframes breath{to{opacity:.45}}
 #toast{--ty:18px;opacity:0;transform:translateY(var(--ty));pointer-events:none;transition:opacity .2s,transform .26s cubic-bezier(.2,.8,.2,1),display .26s allow-discrete}#toast.up{--ty:-18px}#toast.on{opacity:1;transform:none;pointer-events:auto}@starting-style{#toast.on{opacity:0;transform:translateY(var(--ty))}}
 @supports(overlay:auto){dialog{opacity:0;transform:translateY(36px);pointer-events:none;transition:opacity .18s,transform .18s ease-in,overlay .18s allow-discrete,display .18s allow-discrete}dialog[open]{opacity:1;transform:none;pointer-events:auto}dialog::backdrop{opacity:0;transition:opacity .2s,overlay .2s allow-discrete,display .2s allow-discrete}dialog[open]::backdrop{opacity:1}@starting-style{dialog[open]::backdrop{opacity:0}}}
+.ld{display:flex;align-items:center;gap:6px;width:100%;background:#efe3d5;color:#1d0c03;border-radius:20px;padding:10px 12px;margin:12px 0 0;text-align:left}.ld .t{flex:0 0 116px;min-width:0}.ld .m,.pane.rest .ld .m{color:#6b5140;font-size:14px;line-height:1.2;display:block}.ld .mid{font-size:32px;line-height:.98;display:block;margin:3px 0 5px}.ld svg{flex:1;min-width:0;height:112px}.gs text{font:800 20px "Sofia Sans Extra Condensed",sans-serif;fill:#1d0c03}.ld.no{flex-wrap:wrap;gap:8px}.ld.no>span{flex:1 1 100%}.ld.no button{flex:1;background:#1d0c03;color:#fff4e8;border-radius:14px;font-weight:700}.ld.no .alt{background:none;box-shadow:inset 0 0 0 1.5px #b59f8b;color:#1d0c03;font-size:15px}.pick1{margin:10px 0 0;color:var(--mut);background:var(--pan);border-radius:16px;font-size:15px;font-weight:600;width:100%}
+.shot{background:#efe3d5;border-radius:20px;padding:14px 10px;margin:14px 0}.shot svg{height:auto;max-height:190px}.iv{width:72px;height:56px;background:#efe3d5;border-radius:14px;flex:none;padding:5px;display:grid;place-items:center}.iv svg{height:46px}.r.iv1>span:nth-child(2){flex:1;min-width:0;text-align:left}
+@media(max-height:700px){.ld svg{height:84px}.ld .mid{font-size:27px}.ld{padding:7px 12px;margin-top:8px}.v-set .ld~.st .num.s{font-size:66px}.v-set .ld~.st button{height:58px;min-height:58px}.v-set .ld~.st .tap{height:auto}.v-set .ld~.prev{margin:6px 0}.v-set .exh{margin-top:0}.v-set .exh .th{width:56px;height:56px}.v-set .sets{margin:8px 0}}
+@media(min-width:1000px){.v-set .ld,.pane.rest .ld{padding:16px 22px}.ld .t{flex-basis:190px}.ld .mid{font-size:46px}.ld .m{font-size:16px!important}.ld svg{height:min(170px,20vh)}}
 @media(min-width:1000px){
 body{max-width:none;display:grid;grid-template-columns:1fr}body.bar{grid-template-columns:232px minmax(0,1fr)}
 nav{position:static;grid-column:1;grid-row:1;flex-direction:column;gap:4px;height:100dvh;padding:32px 16px 20px;border:0;border-right:1px solid var(--line)}nav button{flex:none;height:52px;text-align:left;padding:0 18px;font-size:18px}nav .me{display:flex;align-items:center;gap:12px;height:64px;padding:0 12px}nav .me .face{width:44px;height:44px;flex:none}nav .me span{overflow:hidden;text-overflow:ellipsis}nav .logo{font-size:44px;padding:0 18px 22px}nav .net{padding:0 18px 8px}
@@ -122,7 +126,7 @@ const mq = matchMedia("(min-width: 1000px)"), wide = () => mq.matches;
 const col = (n, h) => `<div class="col ${n}">${h}</div>`;
 
 // ---------- состояние ----------
-const fresh = () => ({ nick: "", prog: {}, notes: {}, notesAt: null, hist: [], body: {}, cur: null, subs: {}, ed: { who: "me", uid: "", prog: null, subs: {} }, seg: "Сила", ex: "", day: "", m: today().slice(0, 7), sel: null, wk: null, fin: null, set: { goal: 3, rest: 90, snd: true, vib: true } });
+const fresh = () => ({ nick: "", prog: {}, notes: {}, notesAt: null, hist: [], body: {}, inv: null, cur: null, subs: {}, ed: { who: "me", uid: "", prog: null, subs: {} }, seg: "Сила", ex: "", day: "", m: today().slice(0, 7), sel: null, wk: null, fin: null, set: { goal: 3, rest: 90, snd: true, vib: true } });
 let S = fresh(), user = null, view = "boot", timer, end = 0, len = 90, undoFn, toastT, busy = false, loadNo = 0, audio, wake;
 const isAdmin = () => DEMO || user?.uid === ADMIN;
 
@@ -198,9 +202,88 @@ function prefill() {
   const c = S.cur, e = ex(); if (!e) return;
   const g = log(e.name), k = g.length, p = hist(e.name)[0]?.sets, l = g.at(-1);
   c.currentExercise = e.name; c.edit = null;
-  c.w = l ? (p?.[k] && p[k - 1]?.weight === l.weight ? p[k].weight : l.weight) : p?.[0]?.weight ?? 0;
+  c.w = l ? (p?.[k] && p[k - 1]?.weight === l.weight ? p[k].weight : l.weight) : p?.[0]?.weight ?? (S.inv ? loads(gearOf(e))[0]?.w : 0) ?? 0;
   c.r = p?.[k]?.reps ?? l?.reps ?? scheme(e.scheme).r;
 }
+
+// ---------- инвентарь ----------
+// Вес штанги и гантели везде вместе с грифом. s - сколько см занимают блины с одной стороны, уже без гайки; est - длина примерная
+const INV0 = {
+  bars: { bar: { w: 10, l: 180, s: 27, est: true }, ez: { w: 6, l: 120, s: 18, est: true }, db: { w: 1, l: 45, s: 13.5, est: true } },
+  plates: [{ w: 10, n: 6, d: 32, t: 5 }, { w: 5, n: 6, d: 25, t: 4.5 }, { w: 2.5, n: 8, d: 20, t: 3 }, { w: 1.25, n: 6, d: 15, t: 3 }], kb: 24
+};
+const GEAR = { bar: "Прямой гриф", ez: "W-гриф", db2: "Две гантели", db1: "Одна гантель", kb: "Гиря", pull: "Турник", none: "Другое: тренажёр, свой вес" };
+const barOf = g => S.inv.bars[g == "db1" || g == "db2" ? "db" : g];
+function guess(name) {
+  const s = String(name || "").toLowerCase();
+  if (/смит|тренаж|блок|кроссов|бабочк|платформ|гакк|антигак/.test(s)) return "none";
+  if (/гантел/.test(s)) return /гантел(и|ь|ью)(?![а-яё])|одной/.test(s) ? "db1" : "db2";
+  if (/(^|[^a-zа-яё])(w|ez)([^a-zа-яё]|$)|изогнут/.test(s)) return "ez";
+  if (/штанг|гриф/.test(s)) return "bar";
+  if (/(^|[^а-яё])гир[а-яё]{1,3}(?![а-яё])/.test(s)) return "kb";
+  return /турник|подтягив/.test(s) ? "pull" : "";
+}
+const gearRaw = e => S.inv ? GEAR[e.gear] ? e.gear : guess(e.name) : "";
+const gearOf = e => { const g = gearRaw(e); return g == "none" ? "" : g; };
+const gearTag = e => { const g = S.ed.uid == user?.uid ? gearOf(e) : ""; return g ? ", " + GEAR[g].toLowerCase().replace("w-", "W-") : ""; };
+// Все веса, которые можно собрать: блинов хватает на все стороны, и они влезают по толщине.
+// На один вес берём вариант, где меньше блинов, потом где они короче
+function loads(g) {
+  if (g == "kb") return [{ w: S.inv.kb, side: [] }];
+  const b = barOf(g); if (!b) return [];
+  const P = S.inv.plates.filter(p => p.n > 0).sort((a, b) => b.w - a.w), m = new Map();
+  (function add(i, side, len, w) {
+    if (i == P.length) { const o = m.get(w); if (!o || side.length < o.side.length || (side.length == o.side.length && len < o.len)) m.set(w, { w, side, len }); return; }
+    const p = P[i], max = Math.floor(p.n / (g == "db2" ? 4 : 2));
+    for (let k = 0; k <= max && len + k * p.t <= b.s + .001; k++) add(i + 1, [...side, ...Array(k).fill(p)], len + k * p.t, Math.round((w + 2 * k * p.w) * 100) / 100);
+  })(0, [], 0, b.w);
+  return [...m.values()].sort((a, b) => a.w - b.w);
+}
+const sideText = l => l.side.map(p => f(p.w)).join(" + ");
+
+// Рисунок: блины в одном масштабе с настоящими размерами
+const KX = 7, KY = 3.4;
+const defs = id => `<defs><linearGradient id="${id}r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#77716c"/><stop offset=".18" stop-color="#45413e"/><stop offset=".6" stop-color="#23211f"/><stop offset="1" stop-color="#0e0d0c"/></linearGradient><linearGradient id="${id}c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8d9297"/><stop offset=".3" stop-color="#f7f9fa"/><stop offset="1" stop-color="#5f656b"/></linearGradient></defs>`;
+let gid = 0;
+// один конец грифа: x - где начинаются блины, d - куда смотрит конец (1 вправо, -1 влево)
+function barEnd(id, x, d, side, b, y, dark) {
+  const X = v => +(x + d * v).toFixed(1), rod = dark ? `url(#${id}r)` : `url(#${id}c)`, rect = (a, c, h, fill) => `<rect x="${Math.min(X(a), X(c))}" y="${y - h / 2}" width="${Math.abs(c - a).toFixed(1)}" height="${h}" rx="1.5" fill="${fill}"/>`;
+  const end = b.s * KX + 26; let h = rect(-5, 1, 20, rod) + rect(0, end, 9, rod), v = 0, t = "", at = -99;
+  for (let i = 0; i <= b.s * KX + 22; i += 5) h += `<path d="M${X(i)} ${y - 4.5}L${X(i + 2)} ${y + 4.5}" stroke="#0005" stroke-width="1"/>`;
+  for (const p of side) {
+    const ry = p.d / 2 * KY, rx = ry * .27, a = X(v), c = X(v + p.t * KX - 1.5), sw = d > 0 ? 0 : 1;
+    h += `<path d="M${c} ${y - ry}L${a} ${y - ry}A${rx} ${ry} 0 0 ${sw} ${a} ${y + ry}L${c} ${y + ry}Z" fill="url(#${id}r)"/><ellipse cx="${c}" cy="${y}" rx="${rx}" ry="${ry}" fill="#2b2826" stroke="#8a827b" stroke-width="1.2"/><ellipse cx="${c}" cy="${y}" rx="${rx * .8}" ry="${ry * .8}" fill="#1a1817" stroke="#4d4742"/><ellipse cx="${c}" cy="${y}" rx="${rx * .34}" ry="${ry * .34}" fill="#2b2826" stroke="#6a625b"/>`;
+    v += p.t * KX; at = Math.max(at + (p.w % 1 ? 33 : 26), v - p.t * KX / 2); t += `<text x="${X(at)}" y="${y + 77}" text-anchor="middle">${f(p.w)}</text>`;
+  }
+  return h + rect(v, end, 9, rod) + rect(v + 1, v + 13, 22, dark ? "#3a3633" : `url(#${id}c)`) + t;
+}
+const FAR = 60; // ось грифа по высоте рисунка
+function drawEnd(g, side) { const id = "g" + ++gid, b = barOf(g), dk = g.startsWith("db"), x = 44, W = x + b.s * KX + 30; return `<svg class="gs" viewBox="0 0 ${W} 142" aria-hidden="true">${defs(id)}<rect x="0" y="${FAR - 4}" width="${x}" height="8" fill="url(#${id}${dk ? "r" : "c"})"/>${barEnd(id, x, 1, side, b, FAR, dk)}</svg>`; }
+function drawBar(g, side) {
+  const id = "g" + ++gid, b = barOf(g), dk = g.startsWith("db"), e = b.s * KX + 30, mid = dk ? 96 : 190, W = e * 2 + mid, a = e, z = e + mid, y = FAR;
+  const grip = g == "ez" ? ["#5f656b", "#dfe3e6"].map((c, i) => `<path d="M${a} ${y}h30l28 -13 26 24 11 0 11 0 26 -24 28 13h30" fill="none" stroke="${c}" stroke-width="${i ? 4 : 8}" stroke-linejoin="round"/>`).join("") : `<rect x="${a}" y="${y - (dk ? 6 : 4)}" width="${mid}" height="${dk ? 12 : 8}" fill="url(#${id}${dk ? "r" : "c"})"/>`;
+  return `<svg class="gs" viewBox="0 0 ${W} 142" aria-hidden="true">${defs(id)}${grip}${barEnd(id, a, -1, side, b, y, dk)}${barEnd(id, z, 1, side, b, y, dk)}</svg>`;
+}
+const drawPlate = p => `<svg class="gs" viewBox="0 0 122 116" aria-hidden="true"><circle cx="61" cy="58" r="${p.d * 1.7}" fill="#23211f" stroke="#77716c" stroke-width="2"/><circle cx="61" cy="58" r="${p.d * 1.35}" fill="none" stroke="#4d4742" stroke-width="2"/><circle cx="61" cy="58" r="5.5" fill="#efe3d5"/></svg>`;
+const iconBar = k => `<svg class="gs" viewBox="0 0 124 60" aria-hidden="true"><path d="${k == "ez" ? "M4 32H34L48 24 58 38H66L76 24 90 32H120" : k == "db" ? "M22 30H102" : "M4 30H120"}" fill="none" stroke="${k == "db" ? "#23211f" : "#7d848a"}" stroke-width="${k == "db" ? 9 : 6}" stroke-linejoin="round"/><path d="${k == "db" ? "M44 20V40M80 20V40" : k == "ez" ? "M24 22V42M100 22V42" : "M22 20V40M102 20V40"}" stroke="#23211f" stroke-width="7"/></svg>`;
+const drawKb = () => `<svg class="gs" viewBox="0 0 120 142" aria-hidden="true"><path d="M38 66C22 18 34 10 60 10S98 18 82 66" fill="none" stroke="#2b2826" stroke-width="13"/><circle cx="60" cy="88" r="44" fill="#23211f" stroke="#77716c" stroke-width="1.5"/><rect x="36" y="124" width="48" height="9" rx="3" fill="#23211f"/><text x="60" y="101" text-anchor="middle" style="font-size:38px;fill:#fff4e8">${f(S.inv.kb)}</text></svg>`;
+const drawPull = () => `<svg class="gs" viewBox="0 0 200 64" aria-hidden="true"><path d="M50 8V40M150 8V40" stroke="#2b2826" stroke-width="9"/><path d="M38 8H62M138 8H162" stroke="#2b2826" stroke-width="7" stroke-linecap="round"/><path d="M12 56L34 40H166L188 56" fill="none" stroke="#2b2826" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/><path d="M12 56L24 47M188 56L176 47M70 40H86M114 40H130" stroke="#8a827b" stroke-width="11" stroke-linecap="round"/></svg>`;
+
+// карточка на экране подхода и отдыха
+function loadCard(e, w) {
+  if (!S.inv) return "";
+  const g = gearOf(e), inProg = allEx().some(x => x.name == e.name);
+  if (!g) return view == "set" && !gearRaw(e) && inProg ? '<button class="pick1" data-a="gear">Указать снаряд, чтобы видеть блины</button>' : "";
+  if (g == "pull") return `<button class="ld" data-a="load"><span class="t"><span class="m">Турник</span><span class="mid">${w ? "+" + f(w) + " кг" : "Свой вес"}</span></span>${drawPull()}</button>`;
+  const L = loads(g), l = L.find(x => x.w == w);
+  if (!l) {
+    const lo = L.filter(x => x.w < w).at(-1), hi = L.find(x => x.w > w);
+    return `<div class="ld no"><span><b>${f(w)} кг ${g == "kb" ? "нет" : "не собрать"}</b><span class="m">${GEAR[g]}. Можно взять:</span></span>${[lo, hi].filter(Boolean).map(x => `<button data-a="setw" data-v="${x.w}">${f(x.w)} кг</button>`).join("")}<button class="alt" data-a="gear">Сменить</button></div>`;
+  }
+  if (g == "kb") return `<button class="ld" data-a="load"><span class="t"><span class="m">Гиря</span><span class="mid">${f(l.w)} кг</span></span>${drawKb()}</button>`;
+  return `<button class="ld" data-a="load"><span class="t"><span class="m">${l.side.length ? "С каждой стороны" : "Без блинов"}</span><span class="mid">${sideText(l) || "Пустой"}</span><span class="m">${GEAR[g]}, ${g.startsWith("db") ? "гриф\u00a0" : ""}${f(barOf(g).w)}\u00a0кг</span></span>${drawEnd(g, l.side)}</button>`;
+}
+const unit = e => ({ bar: "кг вместе с грифом", ez: "кг вместе с грифом", db2: "кг каждая гантель", db1: "кг вместе с грифом", pull: "кг сверху своего веса" }[gearOf(e)] || "килограммов");
 
 // ---------- шаблоны ----------
 const face = () => isAdmin() ? '<img class="face" src="gorilla.jpg" alt="">' : "";
@@ -240,12 +323,12 @@ const R = {
     const c = S.cur, l = exList(), e = ex();
     if (!e) return `<div class="ln"><span></span><button class="m" data-a="finish">Закончить</button></div><div class="sp"></div><p>В этой тренировке нет упражнений. Добавь их в программе.</p><div class="sp"></div>`;
     const q = scheme(e.scheme), g = log(e.name), k = c.edit ?? g.length, last = hist(e.name)[0], p = last?.sets, note = S.notes[e.name], n = Math.max(plan(e), g.length + (c.edit == null ? 1 : 0));
-    const W = wide(), chips = p => p.map((s, j) => `<span class="${j == k ? "on" : ""}">${f(s.weight)}×${s.reps}</span>`).join("");
+    const card = loadCard(e, c.w), W = wide(), chips = p => p.map((s, j) => `<span class="${j == k ? "on" : ""}">${f(s.weight)}×${s.reps}</span>`).join("");
     const main = `<div class="ln">${W ? `<span class="m">Упражнение ${l.indexOf(e) + 1} из ${l.length}</span>` : `<button class="m" data-a="list">Упражнение ${l.indexOf(e) + 1} из ${l.length} ▾</button>`}${netTag()}<button class="m" data-a="finish">Закончить</button></div>
     ${W ? `<h1 class="mid exn">${esc(e.name)}</h1>` : `<button class="exh" data-a="info">${img(pic(e))}<span style="min-width:0"><b class="cl" style="${e.name.length > 34 ? "font-size:20px" : ""}">${esc(e.name)}</b><span class="m cl1">${esc(note || (hasVideo(e) ? "Видео и заметка" : "Добавить заметку"))}</span></span></button>`}
-    <div class="sets">${Array.from({ length: n }, (_, j) => `<button class="${j == k ? "c" : ""} ${g[j] ? "d" : ""} ${g[j] && q.reps && g[j].reps < q.r && /\d/.test(q.reps) ? "l" : ""}" data-a="edit" data-v="${j}" aria-label="Подход ${j + 1}">${g[j] ? f(g[j].weight) + "×" + g[j].reps : j + 1}</button>`).join("")}<button class="add" data-a="more" aria-label="Добавить подход">+</button></div><div class="sp"></div>
-    <div class="st"><button data-a="w" data-v="-1" aria-label="Меньше вес">−</button><button class="tap" data-a="type" data-v="w" aria-label="Ввести вес"><span class="num ${f(c.w).length > 4 ? "s" : ""}">${f(c.w)}</span><span class="m">килограммов</span></button><button data-a="w" data-v="1" aria-label="Больше вес">+</button></div>
-    <div class="st" style="margin-top:20px"><button data-a="r" data-v="-1" aria-label="Меньше повторов">−</button><button class="tap" data-a="type" data-v="r" aria-label="Ввести повторы"><span class="num s">${c.r}</span><span class="m">повторов${q.reps ? `, цель ${esc(q.reps)}` : ""}</span></button><button data-a="r" data-v="1" aria-label="Больше повторов">+</button></div><div class="sp"></div>
+    <div class="sets">${Array.from({ length: n }, (_, j) => `<button class="${j == k ? "c" : ""} ${g[j] ? "d" : ""} ${g[j] && q.reps && g[j].reps < q.r && /\d/.test(q.reps) ? "l" : ""}" data-a="edit" data-v="${j}" aria-label="Подход ${j + 1}">${g[j] ? f(g[j].weight) + "×" + g[j].reps : j + 1}</button>`).join("")}<button class="add" data-a="more" aria-label="Добавить подход">+</button></div>${card}<div class="sp"></div>
+    <div class="st"><button data-a="w" data-v="-1" aria-label="Меньше вес">−</button><button class="tap" data-a="type" data-v="w" aria-label="Ввести вес"><span class="num ${card || f(c.w).length > 4 ? "s" : ""}">${f(c.w)}</span><span class="m">${unit(e)}</span></button><button data-a="w" data-v="1" aria-label="Больше вес">+</button></div>
+    <div class="st" style="margin-top:${card ? 12 : 20}px"><button data-a="r" data-v="-1" aria-label="Меньше повторов">−</button><button class="tap" data-a="type" data-v="r" aria-label="Ввести повторы"><span class="num s">${c.r}</span><span class="m">повторов${q.reps ? `, цель ${esc(q.reps)}` : ""}</span></button><button data-a="r" data-v="1" aria-label="Больше повторов">+</button></div><div class="sp"></div>
     ${c.edit != null ? `<div class="two" style="margin:14px 0 8px"><button class="gh" data-a="delset" style="color:var(--bad)">Удалить</button><button class="gh" data-a="noedit">Отмена</button></div>` : W ? "" : `<div class="prev">${p ? `<span class="m">Прошлый раз, ${dt(last.d)}</span><div>${chips(p)}</div>` : '<span class="m">Это упражнение ещё не делали</span>'}</div>`}
     ${c.edit != null ? '<button class="cta" data-a="done">Сохранить изменения</button>' : `<div class="fin"><button class="gh" data-a="less" ${c.r > 1 ? "" : "disabled"}>Вышло меньше</button><button class="cta" data-a="done">Подход готов</button></div>`}${W ? '<p class="keys m"><kbd>↑</kbd><kbd>↓</kbd> вес <kbd>←</kbd><kbd>→</kbd> повторы <kbd>Enter</kbd> готово</p>' : ""}`;
     if (!W) return main;
@@ -256,7 +339,7 @@ const R = {
   },
   rest: () => {
     const c = S.cur, e = ex(), k = log(e.name).length;
-    return `<div id="fill"></div><div class="ln"><span class="m">Отдых</span>${netTag()}<button class="m" data-a="finish">Закончить</button></div><div class="sp"></div><div id="clock" role="timer"></div><div class="sp"></div><p style="font-size:21px;line-height:1.3;margin-bottom:20px"><span class="m">Дальше</span><br>${k ? "" : `<b>${esc(e.name)}</b><br>`}<b>${f(c.w)} кг × ${c.r}</b>, подход ${k + 1} из ${Math.max(plan(e), k + 1)}</p>${c.prev ? `<button class="again" data-a="again">Ещё подход: ${esc(c.prev)}</button>` : ""}<div class="two"><button data-a="plus">+30 секунд</button><button class="w" data-a="next">Дальше</button></div>`;
+    return `<div id="fill"></div><div class="ln"><span class="m">Отдых</span>${netTag()}<button class="m" data-a="finish">Закончить</button></div><div class="sp"></div><div id="clock" role="timer"></div><div class="sp"></div><p style="font-size:21px;line-height:1.3;margin-bottom:20px"><span class="m">Дальше</span><br>${k ? "" : `<b>${esc(e.name)}</b><br>`}<b>${f(c.w)} кг × ${c.r}</b>, подход ${k + 1} из ${Math.max(plan(e), k + 1)}</p>${(x => x && x.replace('class="ld', 'style="margin:0 0 14px" class="ld'))(loadCard(e, c.w))}${c.prev ? `<button class="again" data-a="again">Ещё подход: ${esc(c.prev)}</button>` : ""}<div class="two"><button data-a="plus">+30 секунд</button><button class="w" data-a="next">Дальше</button></div>`;
   },
   done: () => {
     const s = S.fin, p = real().find(h => h.workout == s.workout && h.id != s.id), d = p ? Math.round(ton(s) - ton(p)) : 0;
@@ -287,15 +370,15 @@ const R = {
   program: () => {
     const p = S.ed.prog, sw = isAdmin() ? `<div class="seg">${[["me", "Моя"], ["sofa", "Софы"]].map(([k, t]) => `<button data-a="who" data-v="${k}" class="${S.ed.who == k ? "on" : ""}">${t}</button>`).join("")}</div>` : '<div style="height:18px"></div>';
     if (!p) return hdr("Программа") + sw + `<p class="m">${S.ed.err ? "Не удалось загрузить программу." : "Загружаю…"}</p>${S.ed.err ? `<button class="gh w" style="margin-top:14px" data-a="who" data-v="${S.ed.who}">Повторить</button>` : ""}`;
-    if (wide()) return hdr("Программа") + `<div class="ln bar2">${isAdmin() ? sw : "<span></span>"}<button class="cta" data-a="newwk">Новая тренировка</button></div><div class="board">${Object.keys(p).map((d, i, a) => `<section class="bc" data-col="${esc(d)}"><div class="ln"><h2 class="mid">${esc(d)}</h2><span class="mv"><button data-a="mvwk" data-v="${i},-1" aria-label="Левее" ${i ? "" : "disabled"}>←</button><button data-a="mvwk" data-v="${i},1" aria-label="Правее" ${i < a.length - 1 ? "" : "disabled"}>→</button></span></div>${sub(d, S.ed.subs) ? `<p class="m">${esc(sub(d, S.ed.subs))}</p>` : ""}<div style="margin:14px 0">${p[d].map((e, i, a) => `<div class="r"><button data-a="exedit" data-v="${i}" class="exb">${img(pic(e), "th", "width:48px;height:48px;border-radius:12px")}<span style="min-width:0"><b>${esc(e.name)}</b><br><span class="m">${esc(e.scheme)}</span></span></button><span class="mv v"><button data-a="mvex" data-v="${i},-1" aria-label="Выше" ${i ? "" : "disabled"}>↑</button><button data-a="mvex" data-v="${i},1" aria-label="Ниже" ${i < a.length - 1 ? "" : "disabled"}>↓</button></span></div>`).join("") || '<p class="m">Пока пусто</p>'}</div><button class="gh w" data-a="exedit" data-v="-1">Добавить упражнение</button><div class="ln act"><button class="m" data-a="renwk">Изменить</button><button class="m" data-a="dupwk">Дублировать</button><button class="m" data-a="delwk">Удалить</button></div></section>`).join("")}</div>`;
-    if (S.wk != null && p[S.wk]) return `<div class="ln"><button class="gh sm" data-a="wk" data-v="">‹ Назад</button><span><button class="m" data-a="renwk" style="padding:0 12px">Изменить</button><button class="m" data-a="delwk">Удалить</button></span></div>${title(S.wk)}${sub(S.wk, S.ed.subs) ? `<p style="margin-bottom:6px">${esc(sub(S.wk, S.ed.subs))}</p>` : ""}<p class="m" style="margin-bottom:14px">${S.ed.who == "sofa" ? "Программа Софы. " : ""}Нажми на упражнение, чтобы изменить</p>${p[S.wk].map((e, i, a) => `<div class="r"><button data-a="exedit" data-v="${i}" style="text-align:left;flex:1;display:flex;gap:12px;align-items:center;min-width:0">${img(pic(e), "th", "width:48px;height:48px;border-radius:12px")}<span style="min-width:0"><b>${esc(e.name)}</b><br><span class="m">${esc(e.scheme)}</span></span></button><span class="mv"><button data-a="mvex" data-v="${i},-1" aria-label="Выше" ${i ? "" : "disabled"}>↑</button><button data-a="mvex" data-v="${i},1" aria-label="Ниже" ${i < a.length - 1 ? "" : "disabled"}>↓</button></span></div>`).join("")}<button class="cta" data-a="exedit" data-v="-1" style="margin-top:18px;min-height:60px">Добавить упражнение</button><button class="gh w" style="margin-top:8px" data-a="dupwk">Дублировать тренировку</button>`;
+    if (wide()) return hdr("Программа") + `<div class="ln bar2">${isAdmin() ? sw : "<span></span>"}<button class="cta" data-a="newwk">Новая тренировка</button></div><div class="board">${Object.keys(p).map((d, i, a) => `<section class="bc" data-col="${esc(d)}"><div class="ln"><h2 class="mid">${esc(d)}</h2><span class="mv"><button data-a="mvwk" data-v="${i},-1" aria-label="Левее" ${i ? "" : "disabled"}>←</button><button data-a="mvwk" data-v="${i},1" aria-label="Правее" ${i < a.length - 1 ? "" : "disabled"}>→</button></span></div>${sub(d, S.ed.subs) ? `<p class="m">${esc(sub(d, S.ed.subs))}</p>` : ""}<div style="margin:14px 0">${p[d].map((e, i, a) => `<div class="r"><button data-a="exedit" data-v="${i}" class="exb">${img(pic(e), "th", "width:48px;height:48px;border-radius:12px")}<span style="min-width:0"><b>${esc(e.name)}</b><br><span class="m">${esc(e.scheme)}${gearTag(e)}</span></span></button><span class="mv v"><button data-a="mvex" data-v="${i},-1" aria-label="Выше" ${i ? "" : "disabled"}>↑</button><button data-a="mvex" data-v="${i},1" aria-label="Ниже" ${i < a.length - 1 ? "" : "disabled"}>↓</button></span></div>`).join("") || '<p class="m">Пока пусто</p>'}</div><button class="gh w" data-a="exedit" data-v="-1">Добавить упражнение</button><div class="ln act"><button class="m" data-a="renwk">Изменить</button><button class="m" data-a="dupwk">Дублировать</button><button class="m" data-a="delwk">Удалить</button></div></section>`).join("")}</div>`;
+    if (S.wk != null && p[S.wk]) return `<div class="ln"><button class="gh sm" data-a="wk" data-v="">‹ Назад</button><span><button class="m" data-a="renwk" style="padding:0 12px">Изменить</button><button class="m" data-a="delwk">Удалить</button></span></div>${title(S.wk)}${sub(S.wk, S.ed.subs) ? `<p style="margin-bottom:6px">${esc(sub(S.wk, S.ed.subs))}</p>` : ""}<p class="m" style="margin-bottom:14px">${S.ed.who == "sofa" ? "Программа Софы. " : ""}Нажми на упражнение, чтобы изменить</p>${p[S.wk].map((e, i, a) => `<div class="r"><button data-a="exedit" data-v="${i}" style="text-align:left;flex:1;display:flex;gap:12px;align-items:center;min-width:0">${img(pic(e), "th", "width:48px;height:48px;border-radius:12px")}<span style="min-width:0"><b>${esc(e.name)}</b><br><span class="m">${esc(e.scheme)}${gearTag(e)}</span></span></button><span class="mv"><button data-a="mvex" data-v="${i},-1" aria-label="Выше" ${i ? "" : "disabled"}>↑</button><button data-a="mvex" data-v="${i},1" aria-label="Ниже" ${i < a.length - 1 ? "" : "disabled"}>↓</button></span></div>`).join("")}<button class="cta" data-a="exedit" data-v="-1" style="margin-top:18px;min-height:60px">Добавить упражнение</button><button class="gh w" style="margin-top:8px" data-a="dupwk">Дублировать тренировку</button>`;
     return hdr("Программа") + sw + Object.keys(p).map((d, i, a) => `<div class="r" style="padding:16px 0"><button data-a="wk" data-v="${esc(d)}" style="text-align:left;flex:1;min-width:0"><span class="mid" style="font-size:42px">${esc(d)}</span><br>${sub(d, S.ed.subs) ? `<span>${esc(sub(d, S.ed.subs))}</span><br>` : ""}<span class="m">${p[d].map(e => esc(e.name)).join(", ") || "Пока пусто"}</span></button><span class="mv"><button data-a="mvwk" data-v="${i},-1" aria-label="Выше" ${i ? "" : "disabled"}>↑</button><button data-a="mvwk" data-v="${i},1" aria-label="Ниже" ${i < a.length - 1 ? "" : "disabled"}>↓</button></span></div>`).join("") + `<button class="cta" data-a="newwk" style="margin-top:18px;min-height:60px">Новая тренировка</button>`;
   },
   profile: () => {
     const n = Object.keys(pending(user.uid)).length;
     return `<div class="col a"><div class="ln">${wide() ? "<span></span>" : '<button class="gh sm" data-a="go" data-v="home">‹ Назад</button>'}<button class="m" data-a="logout">Выйти</button></div>${face() ? `<div class="who">${face()}${title(S.nick)}</div>` : title(S.nick)}<p class="m">${pl(real().length, "тренировка", "тренировки", "тренировок")}. ${n ? `Ждут интернета: ${n}.` : flying.size ? "Есть изменения, которые ждут интернета." : "Всё сохранено."}</p>
     <h2>Тренировка</h2>${[["Цель на неделю", S.set.goal, "goal"], ["Отдых", S.set.rest + " с", "rest"]].map(([t, v, k]) => `<div class="r"><b>${t}</b><span style="display:flex;align-items:center;gap:12px"><button class="gh sm" data-a="adj" data-v="${k},-1" aria-label="${t}: меньше">−</button>${v}<button class="gh sm" data-a="adj" data-v="${k},1" aria-label="${t}: больше">+</button></span></div>`).join("")}${[["snd", "Звук в конце отдыха"], ["vib", "Вибрация"]].map(([k, t]) => `<div class="r"><b>${t}</b><button class="tg ${S.set[k] ? "on" : ""}" role="switch" aria-checked="${S.set[k]}" aria-label="${t}" data-a="tog" data-v="${k}"></button></div>`).join("")}
-    </div><div class="col b"><h2>Цвет</h2><div class="seg" style="margin:10px 0">${[["black", "Оранжевый"], ["pink", "Розовый"]].map(([k, t]) => `<button data-a="theme" data-v="${k}" class="${theme() == k ? "on" : ""}">${t}</button>`).join("")}</div><h2>Данные</h2><button class="r" data-a="exask" data-v=""><b>Скачать в Excel</b><span class="m">все записи</span></button><h2>${wide() ? "На этом компьютере" : "На телефоне"}</h2><div class="r"><b>Работа без интернета</b><span class="m" id="off">${offText()}</span></div>${standalone() ? "" : `<button class="r" data-a="install"><b>${wide() ? "Установить на компьютер" : "Добавить на экран телефона"}</b><span class="m">как приложение</span></button>`}</div>`;
+    </div><div class="col b">${S.inv ? '<h2>Дома</h2><button class="r" data-a="inv"><b>Мой инвентарь</b><span class="m">грифы, блины, гиря</span></button>' : ""}<h2>Цвет</h2><div class="seg" style="margin:10px 0">${[["black", "Оранжевый"], ["pink", "Розовый"]].map(([k, t]) => `<button data-a="theme" data-v="${k}" class="${theme() == k ? "on" : ""}">${t}</button>`).join("")}</div><h2>Данные</h2><button class="r" data-a="exask" data-v=""><b>Скачать в Excel</b><span class="m">все записи</span></button><h2>${wide() ? "На этом компьютере" : "На телефоне"}</h2><div class="r"><b>Работа без интернета</b><span class="m" id="off">${offText()}</span></div>${standalone() ? "" : `<button class="r" data-a="install"><b>${wide() ? "Установить на компьютер" : "Добавить на экран телефона"}</b><span class="m">как приложение</span></button>`}</div>`;
   }
 };
 // упражнения с историей: сначала из программы, затем старые
@@ -461,7 +544,44 @@ const A = {
   },
   resume: () => { const l = exList(), n = l.find(e => log(e.name).length < plan(e)); if (n && !l.some(e => e.name == S.cur.currentExercise)) S.cur.currentExercise = n.name; prefill(); go("set"); },
   drop: () => { const o = S.cur; S.cur = null; ls.set(draftKey(), null); draw(); toast("Черновик удалён", () => { S.cur = o; saveDraft(); draw(); }); },
-  w: v => { const c = S.cur; c.w = Math.max(0, Math.round((c.w + v * (ex().step || 2.5)) * 100) / 100); draw(1); },
+  w: v => {
+    const c = S.cur, g = gearOf(ex()), L = g && g != "pull" ? loads(g) : [];
+    if (L.length) { // шаг по блинам: только веса, которые можно собрать
+      const n = v > 0 ? L.find(x => x.w > c.w + .001) : L.filter(x => x.w < c.w - .001).at(-1);
+      if (!n) return toast(v < 0 ? "Меньше не получится" : g == "kb" ? "Тяжелее гири нет" : `Максимум ${f(L.at(-1).w)} кг: больше блинов нет или не влезут`);
+      c.w = n.w; return draw(1);
+    }
+    c.w = Math.max(0, Math.round((c.w + v * (ex().step || 2.5)) * 100) / 100); draw(1);
+  },
+  setw: v => { S.cur.w = +v; draw(1); },
+  load: () => {
+    const e = ex(), g = gearOf(e), w = S.cur.w, l = g == "pull" ? null : loads(g).find(x => x.w == w); if (!g) return;
+    const k = g == "db2" ? 4 : 2, n = new Map(); l?.side.forEach(p => n.set(p.w, (n.get(p.w) || 0) + k));
+    sheet(`<h2 style="margin:0">${esc(e.name)}</h2><p class="m">${GEAR[g]}${g == "pull" ? "" : `, ${f(w)} кг`}</p><div class="shot">${g == "pull" ? drawPull() : g == "kb" ? drawKb() : drawBar(g, l?.side || [])}</div>${g == "pull" || g == "kb" ? "" : `${g == "db2" ? "<p>Собери две такие гантели.</p>" : ""}<div class="r"><b>С каждой стороны</b><span>${sideText(l) || "ничего"}</span></div><div class="r"><b>Взять блинов</b><span>${[...n].map(([a, b]) => `${b} шт по ${f(a)}`).join("<br>") || "не нужно"}</span></div><div class="r"><b>${g == "db2" ? "Одна гантель" : "Всего"}</b><span>гриф ${f(barOf(g).w)} + блины ${f(w - barOf(g).w)} = ${f(w)} кг</span></div>`}<button class="gh w" style="margin-top:14px" data-a="gear">Сменить снаряд</button><button class="cta" style="margin-top:8px" data-a="shut">Понятно</button>`);
+  },
+  gear: () => sheet(`<h2 style="margin:0 0 12px">Чем делаешь «${esc(ex().name)}»?</h2>${Object.entries(GEAR).map(([k, t]) => `<button class="r" data-a="setgear" data-v="${k}"><b class="${gearRaw(ex()) == k ? "o" : ""}">${t}</b></button>`).join("")}`),
+  setgear: k => {
+    const n = ex().name, p = copy(S.prog); let hit = false; for (const l of Object.values(p)) for (const e of l) if (e.name == n) { e.gear = k; hit = true; }
+    shut(); if (!hit) return toast("Этого упражнения нет в программе");
+    if (S.ed.uid != user.uid) S.ed = { who: "me", uid: user.uid, prog: S.prog, subs: S.subs };
+    saveProg(p); if (!log(n).length) { prefill(); draw(1); }
+  },
+  inv: () => {
+    const I = S.inv, row = (k, pic, t, d, r) => `<${k ? `button data-a="inved" data-v="${k}"` : "div"} class="r iv1"><span class="iv">${pic}</span><span><b>${t}</b><br><span class="m">${d}</span></span><span class="m">${r}</span></${k ? "button" : "div"}>`;
+    const b = (k, g, t) => row(k, iconBar(k), t, `${f(I.bars[k].w)} кг, ${f(I.bars[k].l)} см<br>Под блины ${I.bars[k].est ? "примерно " : ""}${f(I.bars[k].s)} см`, `до ${f(loads(g).at(-1).w)} кг`);
+    sheet(`<h2 style="margin:0">Мой инвентарь</h2><p class="m" style="margin-bottom:12px">Нажми, чтобы исправить${Object.values(I.bars).some(x => x.est) ? ". Место под блины измерь рулеткой: пока стоит примерное" : ""}</p>${b("bar", "bar", "Прямой гриф")}${b("ez", "ez", "W-гриф")}${b("db", "db1", "Гантели, 2 шт")}${I.plates.map((p, i) => row("p" + i, drawPlate(p), `Блин ${f(p.w)} кг`, `Диаметр ${f(p.d)} см, толщина ${f(p.t)} см`, `${p.n} шт`)).join("")}${row("kb", drawKb(), "Гиря", "", `${f(I.kb)} кг`)}${row("", drawPull(), "Турник", "", "")}<button class="cta" style="margin-top:14px" data-a="shut">Готово</button>`);
+  },
+  inved: k => {
+    const I = S.inv, p = k[0] == "p" ? I.plates[+k[1]] : null, b = I.bars[k];
+    const F = p ? [["n", "Сколько штук", p.n], ["d", "Диаметр, см", p.d], ["t", "Толщина, см", p.t]] : b ? [["w", "Вес, кг", b.w], ["l", "Длина, см", b.l], ["s", "Место под блины с одной стороны без гайки, см", b.s]] : [["kb", "Вес, кг", I.kb]];
+    sheet(`<h2 style="margin:0">${p ? `Блин ${f(p.w)} кг` : b ? { bar: "Прямой гриф", ez: "W-гриф", db: "Гриф гантели" }[k] : "Гиря"}</h2>${F.map(([q, t, v]) => `<label for="i-${q}">${t}</label><input id="i-${q}" data-q="${q}" inputmode="decimal" value="${f(v)}">`).join("")}<p id="ie" role="alert" style="color:var(--bad);min-height:24px;margin-top:10px"></p><button class="cta" data-a="invsave" data-v="${k}">Сохранить</button><button class="gh w" style="margin-top:8px" data-a="inv">Назад</button>`);
+  },
+  invsave: async k => {
+    const o = S.inv, n = copy(o), uid = user.uid, t = k[0] == "p" ? n.plates[+k[1]] : n.bars[k] || n;
+    for (const e of D.querySelectorAll("[data-q]")) { const v = num(e.value), q = e.dataset.q; if (v == null || (q != "n" && !v) || (q == "n" && v % 1)) return $("#ie").textContent = `Проверь число: ${e.value || "пусто"}`; if (q == "s") delete t.est; t[q] = v; }
+    S.inv = n; draw(1); A.inv();
+    try { await commit(setDoc(doc(db, "users", uid, "config", "inventory"), { inv: n, updatedAt: Date.now() })); } catch { if (S.inv === n) { S.inv = o; draw(1); if (D.open) A.inv(); } toast("Не удалось сохранить инвентарь"); }
+  },
   r: v => { S.cur.r = Math.max(0, S.cur.r + +v); draw(1); },
   type: k => { sheet(`<h2 style="margin:0">${k == "w" ? "Вес, кг" : "Повторы"}</h2><input id="tw" inputmode="${k == "w" ? "decimal" : "numeric"}" aria-label="${k == "w" ? "Вес" : "Повторы"}" style="font-size:40px;font-weight:700;text-align:center;margin:16px 0" value="${f(S.cur[k])}"><button class="cta" data-a="typed" data-v="${k}">Готово</button>`); $("#tw").focus(); $("#tw").select(); },
   typed: k => { const n = num($("#tw").value); if (n == null) return $("#tw").focus(); S.cur[k] = k == "r" ? Math.round(n) : n; shut(); draw(1); },
@@ -547,12 +667,13 @@ mvex: v => { const [i, d] = v.split(",").map(Number), n = copy(S.ed.prog), l = n
   mvwk: v => { const [i, d] = v.split(",").map(Number), o = S.ed.prog, k = Object.keys(o); if (!k[i + d]) return; [k[i + d], k[i]] = [k[i], k[i + d]]; saveProg(Object.fromEntries(k.map(x => [x, o[x]]))); },
   dupwk: () => { const o = S.ed.prog, t = uniq(S.wk, Object.keys(o)), n = {}; for (const k in o) { n[k] = o[k]; if (k == S.wk) n[t] = copy(o[k]); } const subs = { ...S.ed.subs, [t]: sub(S.wk, S.ed.subs) }, back = undoProg(o); S.wk = t; V.scrollTop = 0; saveProg(n, subs); toast("Это копия, можно менять", () => { S.wk = null; back(); }); },
   dupex: i => { const o = S.ed.prog, n = copy(o), l = n[S.wk], { aka, ...e } = l[i]; e.name = uniq(e.name, l.map(x => x.name)); l.splice(+i + 1, 0, e); shut(); saveProg(n); toast("Копия добавлена", undoProg(o)); },
-  exedit: i => { const e = S.ed.prog[S.wk][i] || { name: "", scheme: "3×10" }; sheet(`<h2 style="margin:0">${i < 0 ? "Новое упражнение" : "Упражнение"}</h2><label for="en">Название</label><input id="en" value="${esc(e.name)}" placeholder="Например: Тяга к поясу"><div class="g2"><div><label for="es">Подходы × повторы</label><input id="es" value="${esc(e.scheme)}" placeholder="3×8–12"></div><div><label for="et">Шаг веса, кг</label><input id="et" inputmode="decimal" value="${f(e.step || 2.5)}"></div></div><label for="ev">Ссылка на видео</label><input id="ev" type="url" placeholder="https://" value="${hasVideo(e) ? esc(e.video) : ""}"><label for="ep">Ссылка на картинку</label><input id="ep" type="url" placeholder="https://" value="${esc(pic(e))}"><p id="ee" role="alert" style="color:var(--bad);min-height:24px;margin-top:10px"></p><button class="cta" data-a="exsave" data-v="${i}" style="margin-top:6px">Сохранить</button>${i < 0 ? "" : `<button class="gh w" style="margin-top:8px" data-a="dupex" data-v="${i}">Дублировать</button><button class="gh w" style="margin-top:8px;color:var(--bad)" data-a="exdel" data-v="${i}">Удалить из программы</button>`}`); },
+  exedit: i => { const e = S.ed.prog[S.wk][i] || { name: "", scheme: "3×10" }; sheet(`<h2 style="margin:0">${i < 0 ? "Новое упражнение" : "Упражнение"}</h2><label for="en">Название</label><input id="en" value="${esc(e.name)}" placeholder="Например: Тяга к поясу"><div class="g2"><div><label for="es">Подходы × повторы</label><input id="es" value="${esc(e.scheme)}" placeholder="3×8–12"></div><div><label for="et">Шаг веса, кг</label><input id="et" inputmode="decimal" value="${f(e.step || 2.5)}"></div></div>${S.inv && S.ed.uid == user.uid ? `<label for="eg">Снаряд. Для грифов и гантелей шаг веса считается по блинам</label><select id="eg"><option value="">Определить по названию</option>${Object.entries(GEAR).map(([k, t]) => `<option value="${k}" ${e.gear == k ? "selected" : ""}>${t}</option>`).join("")}</select>` : ""}<label for="ev">Ссылка на видео</label><input id="ev" type="url" placeholder="https://" value="${hasVideo(e) ? esc(e.video) : ""}"><label for="ep">Ссылка на картинку</label><input id="ep" type="url" placeholder="https://" value="${esc(pic(e))}"><p id="ee" role="alert" style="color:var(--bad);min-height:24px;margin-top:10px"></p><button class="cta" data-a="exsave" data-v="${i}" style="margin-top:6px">Сохранить</button>${i < 0 ? "" : `<button class="gh w" style="margin-top:8px" data-a="dupex" data-v="${i}">Дублировать</button><button class="gh w" style="margin-top:8px;color:var(--bad)" data-a="exdel" data-v="${i}">Удалить из программы</button>`}`); },
   exsave: i => {
     const err = t => $("#ee").textContent = t, name = $("#en").value.trim(), sch = $("#es").value.trim(), video = $("#ev").value.trim(), p = $("#ep").value.trim(), step = num($("#et").value);
     if (!name) return err("Напиши название"); if (!sch) return err("Напиши подходы и повторы, например 3×10"); if (!step) return err("Проверь шаг веса"); if ((video && !isUrl(video)) || (p && !isUrl(p))) return err("Ссылка должна начинаться с https://");
     const n = copy(S.ed.prog), l = n[S.wk], o = l[i]; if (l.some((e, j) => j != i && e.name == name)) return err("Такое упражнение здесь уже есть");
     const e = { machine: "", photo: "", ...o, name, scheme: sch, video: video || "https://drive.google.com/", step };
+    const eg = $("#eg"); if (eg) { if (eg.value) e.gear = eg.value; else delete e.gear; }
     if (p != pic(o || {})) { e.photo = p; if (!p) e.machine = ""; }
     if (o && o.name != name) { // прошлые результаты остаются под старым именем, помним его
       const old = o.name, me = S.ed.uid == user.uid; e.aka = [...new Set([old, ...(o.aka || [])])].filter(x => x != name);
@@ -621,7 +742,7 @@ function demoApi() {
     "Ягодицы": [X("Ягодичный мостик", "4×12", 80, 5, "bridge"), X("Румынская тяга", "3×10", 50, 5, "rdl"), X("Выпады в Смите", "3×10 на ногу", 30, 5, "lunge")]
   };
   const M = new Map(), U = "users/demo/", day = n => { const d = new Date(); d.setDate(d.getDate() - n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
-  const program = Object.fromEntries(Object.entries(P).map(([k, l]) => [k, l.map(e => ({ name: e.name, scheme: e.scheme, step: e.step, video: "", machine: "", photo: I[e.img] }))]));
+  const program = Object.fromEntries(Object.entries(P).map(([k, l]) => [k, l.map(e => ({ name: e.name, scheme: e.scheme, step: e.step, video: "", machine: "", photo: I[e.img], ...(e.img == "rdl" ? { gear: "bar" } : {}) }))]));
   for (const u of ["demo", "8Jbaay5imHYxRfEuL7hpRVIKAhW2"]) M.set(`users/${u}/config/program`, { program, order: Object.keys(P) });
   M.set("users/demo", { nick: "demo" });
   M.set(U + "config/exerciseNotes", { notes: Object.fromEntries(Object.values(P).flat().filter(e => e.note).map(e => [e.name, e.note])) });
@@ -655,14 +776,15 @@ onAuthStateChanged(auth, async u => {
   try {
     // При плохой связи не ждём сервер дольше 3 секунд, если на телефоне уже есть полная копия
     const cfg = c => doc(db, "users", u.uid, "config", c), col = c => collection(db, "users", u.uid, c), soft = p => p.catch(e => (console.warn(e), null));
-    const read = (one, many) => Promise.all([one(cfg("program")), soft(one(cfg("exerciseNotes"))), soft(one(doc(db, "users", u.uid))), many(col("sessions")), many(col("bodyWeekly"))]);
+    const read = (one, many) => Promise.all([one(cfg("program")), soft(one(cfg("exerciseNotes"))), soft(one(doc(db, "users", u.uid))), many(col("sessions")), many(col("bodyWeekly")), soft(one(cfg("inventory")))]);
     const synced = `wt_synced_${u.uid}`, hasCopy = !!ls.get(synced, 0), server = read(getDoc, getDocs), local = x => x?.metadata?.fromCache;
     server.catch(() => { });
     let got = hasCopy ? await Promise.race([server.catch(() => null), new Promise(r => setTimeout(r, 3000, null))]) : await server;
     const late = !got; if (late) got = await read(getDocFromCache, getDocsFromCache);
     if (no != loadNo) return;
     if (!hasCopy && [got[0], got[3], got[4]].some(local)) throw new Error("no full copy yet"); // пустая память - не пустая история
-    const apply = ([pr, nt, pf, hs, bd]) => {
+    const apply = ([pr, nt, pf, hs, bd, iv]) => {
+      S.inv = (iv?.exists() && iv.data().inv) || (isAdmin() ? copy(INV0) : null);
       S.prog = pr.exists() ? clean(pr.data()) : {}; S.subs = (pr.exists() && pr.data().subs) || {}; S.ed = { who: "me", uid: u.uid, prog: S.prog, subs: S.subs };
       S.notes = nt?.exists() ? { ...nt.data().notes } : {}; S.notesAt = nt?.exists() ? nt.data().updatedAt : null;
       S.nick = (pf?.exists() && pf.data().nick) || Object.keys(NICKS).find(k => NICKS[k] == u.email) || "Профиль";
