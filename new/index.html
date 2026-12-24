@@ -51,7 +51,11 @@ svg circle{transform-box:fill-box;transform-origin:center}#fill{transition:trans
 .gs text{font:800 21px "Sofia Sans Extra Condensed",sans-serif;fill:#fff4e8}
 .ld.no{display:flex;flex-wrap:wrap;gap:8px;padding:14px 16px 16px}.ld.no>span{flex:1 1 100%}.ld.no>span .m{display:block}.ld.no button{flex:1;background:#fff4e8;color:#1d0c03;border-radius:15px;font-weight:700}.ld.no .alt{background:none;box-shadow:inset 0 0 0 1.5px #ffffff3d;color:#fff4e8;font-weight:600}
 .pick1{display:flex;align-items:center;gap:14px;width:100%;padding:11px 18px 11px 14px;margin:12px 0 0;text-align:left;border-radius:22px;background:linear-gradient(100deg,color-mix(in srgb,var(--or) 20%,var(--pan)),var(--pan) 65%);box-shadow:inset 0 0 0 1px #ffffff12}.pick1 svg{width:46px;height:46px;flex:none}.pick1 span{flex:1;min-width:0;line-height:1.2}.pick1 b{font-weight:700}.pick1 .m{font-size:14px}.pick1>i{font-style:normal;color:var(--or);font-size:26px;line-height:1}
-.shot{padding:16px 10px;margin:14px 0}.shot svg{height:auto;max-height:190px}.iv{width:72px;height:56px;background:#efe3d5;border-radius:14px;flex:none;padding:5px;display:grid;place-items:center}.iv svg{height:46px}.r.iv1>span:nth-child(2){flex:1;min-width:0;text-align:left}
+.shot{padding:16px 10px;margin:14px 0}.shot svg{height:auto;max-height:190px}.man{position:relative;margin:14px 0 4px;border-radius:28px;background:radial-gradient(60% 55% at 50% 45%,color-mix(in srgb,var(--or) 24%,transparent),transparent 75%),linear-gradient(#2f2620,#1d1713);box-shadow:inset 0 0 0 1px #ffffff12;overflow:hidden}.man svg{overflow:hidden}
+.man .p{position:absolute;width:96px;min-height:64px;padding:6px 10px;border-radius:16px;text-align:left;line-height:1.1;transform:translateY(-50%)}.man .p:active{transform:translateY(-50%) scale(.96)!important}.man .p.R{text-align:right}.man .p .m{display:block;font-size:14px;color:#cbb9aa}.man .p b{font:800 32px/1 "Sofia Sans Extra Condensed",sans-serif}.man .p small{font-size:13px;color:#cbb9aa}.man .p.on{background:var(--or);color:var(--ink)}.man .p.on .m,.man .p.on small{color:var(--ink)}
+.ring{fill:none;stroke:#fff4e8;stroke-opacity:.5;stroke-width:2;stroke-dasharray:4 4}.ring.on{stroke:var(--or);stroke-opacity:1;stroke-width:4;stroke-dasharray:none}.lead{stroke:#fff4e8;stroke-opacity:.22;stroke-width:1.2;fill:none}.lead.on{stroke:var(--or);stroke-opacity:1}
+.v-measure .rec>button:first-child{flex:1;text-align:left;min-width:0}
+.iv{width:72px;height:56px;background:#efe3d5;border-radius:14px;flex:none;padding:5px;display:grid;place-items:center}.iv svg{height:46px}@media(max-width:999px){nav{padding-left:4px;padding-right:4px}nav button{font-size:13.5px;letter-spacing:-.01em}}.r.iv1>span:nth-child(2){flex:1;min-width:0;text-align:left}
 @media(max-height:700px){.ld{padding:8px 14px 4px;margin-top:8px}.ld .mid{font-size:28px}.ld>svg{max-height:70px;width:calc(100% + 14px);margin-left:-14px}.ld.row>svg{height:72px}.ld.no{padding:10px 14px 12px}.v-set .ld~.st .num.s{font-size:66px}.v-set .ld~.st button{height:58px;min-height:58px}.v-set .ld~.st .tap{height:auto}.v-set .ld~.prev{margin:6px 0}.v-set .exh{margin-top:0}.v-set .exh .th{width:56px;height:56px}.v-set .sets{margin:8px 0}}
 @media(min-width:1000px){.v-set .ld,.pane.rest .ld{padding:16px 22px 10px}.ld .mid{font-size:48px}.ld .m{font-size:16px!important}.ld>svg{max-height:min(150px,15vh);width:calc(100% + 22px);margin-left:-22px}}
 @media(min-width:1000px){
@@ -65,7 +69,7 @@ h1.mid{font-size:68px}.col>h2:first-child{margin-top:0}.r{padding:15px 0}.col .c
 .ses{padding:22px 0;border-top:1px solid var(--line)}.ses>.ln{width:100%;text-align:left;margin-bottom:10px}.ses .mid{font-size:34px;font-weight:800}.sl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;padding:5px 0}.sl>span:last-child{display:flex;flex-wrap:wrap;gap:2px 16px;color:var(--mut)}.sl i{font-style:normal}
 .bar .v-progress{grid-template-columns:minmax(0,760px) minmax(280px,400px)}.v-progress>.seg{grid-column:1/-1;width:320px;margin:22px 0 32px}.v-progress .exs{display:none}.v-progress h2.mid{font-size:44px;margin-bottom:10px}.v-progress .r.on b:first-child{color:var(--or)}
 .pt circle,.pt text{opacity:0;pointer-events:none}.pt text{fill:var(--fg);font-size:15px;paint-order:stroke;stroke:var(--bg);stroke-width:6px}.pt:hover circle,.pt:hover text{opacity:1}
-.bar .v-program{display:block}.bar2{margin:22px 0 26px}.bar2 .seg{width:300px;margin:0}.bar2 .cta{width:auto;min-height:56px;padding:0 28px;font-size:18px}.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:20px;align-items:start}.bc{background:var(--pan);border-radius:28px;padding:24px}.bc h2{margin:0;font-size:42px;overflow-wrap:anywhere}.bc .gh,.bc .mv{background:var(--line)}.bc .mv button{width:40px}.exb{display:flex;gap:12px;align-items:center;text-align:left;flex:1;min-width:0}.mv.v button{width:34px}.act{margin-top:10px}.act button{flex:1}
+.bar .v-measure{grid-template-columns:minmax(0,520px) minmax(0,640px)}.v-measure .b>h2:first-child{margin-top:14px}.man .p{width:128px}.man .p b{font-size:42px}.bar .v-program{display:block}.bar2{margin:22px 0 26px}.bar2 .seg{width:300px;margin:0}.bar2 .cta{width:auto;min-height:56px;padding:0 28px;font-size:18px}.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:20px;align-items:start}.bc{background:var(--pan);border-radius:28px;padding:24px}.bc h2{margin:0;font-size:42px;overflow-wrap:anywhere}.bc .gh,.bc .mv{background:var(--line)}.bc .mv button{width:40px}.exb{display:flex;gap:12px;align-items:center;text-align:left;flex:1;min-width:0}.mv.v button{width:34px}.act{margin-top:10px}.act button{flex:1}
 .bar .v-profile{grid-template-columns:repeat(2,minmax(0,480px))}.v-profile .b{padding-top:62px}.who .face{width:120px;height:120px}
 .pane.v-set{display:grid;grid-template-columns:minmax(220px,320px) minmax(380px,560px) minmax(230px,340px);gap:56px;justify-content:center;padding-bottom:32px;min-height:0}.v-set .l{overflow:auto}.v-set .l h2{font-size:44px;margin:0 0 20px}.v-set .l .r{border:0;border-radius:18px;padding:14px 16px}.v-set .l .r>span{text-align:left}.v-set .l .r.on{background:var(--pan)}.v-set .l .pips{margin-top:9px}.v-set .l .pips i{height:6px;max-width:34px}.v-set .mn{display:flex;flex-direction:column;min-height:0}.v-set .mn .cta{max-width:none}.exn{font-size:52px!important;margin:8px 0 6px;overflow-wrap:anywhere}.v-set .num{font-size:min(190px,22vh)}.v-set .num.s{font-size:min(130px,16vh)}.v-set .i{overflow:auto}.v-set .i .ph{margin:0 0 12px;max-height:34vh}.v-set .i .prev{text-align:left;font-size:18px}.v-set .i .prev div{justify-content:flex-start}.fin{grid-template-columns:150px 1fr}
 .keys{text-align:center;margin-top:14px;font-size:15px}kbd{display:inline-block;min-width:26px;padding:2px 7px;margin:0 3px 0 8px;border-radius:7px;background:var(--pan);color:var(--fg);font:600 14px "Sofia Sans",sans-serif;text-align:center}
@@ -131,7 +135,7 @@ const mq = matchMedia("(min-width: 1000px)"), wide = () => mq.matches;
 const col = (n, h) => `<div class="col ${n}">${h}</div>`;
 
 // ---------- состояние ----------
-const fresh = () => ({ nick: "", prog: {}, notes: {}, notesAt: null, hist: [], body: {}, inv: null, cur: null, subs: {}, ed: { who: "me", uid: "", prog: null, subs: {} }, seg: "Сила", ex: "", day: "", m: today().slice(0, 7), sel: null, wk: null, fin: null, set: { goal: 3, rest: 90, snd: true, vib: true } });
+const fresh = () => ({ nick: "", prog: {}, notes: {}, notesAt: null, hist: [], body: {}, inv: null, cur: null, subs: {}, ed: { who: "me", uid: "", prog: null, subs: {} }, part: "chest", ex: "", day: "", m: today().slice(0, 7), sel: null, wk: null, fin: null, set: { goal: 3, rest: 90, snd: true, vib: true } });
 let S = fresh(), user = null, view = "boot", timer, end = 0, len = 90, undoFn, toastT, busy = false, loadNo = 0, audio, wake;
 const isAdmin = () => DEMO || user?.uid === ADMIN;
 
@@ -214,7 +218,7 @@ function prefill() {
 // ---------- инвентарь ----------
 // Вес штанги и гантели везде вместе с грифом. s - сколько см занимают блины с одной стороны, уже без гайки; est - длина примерная
 const INV0 = {
-  bars: { bar: { w: 10, l: 180, s: 27, est: true }, ez: { w: 6, l: 120, s: 18, est: true }, db: { w: 1, l: 45, s: 13.5, est: true } },
+  bars: { bar: { w: 10, l: 180, s: 27, est: true }, ez: { w: 6, l: 120, s: 18, est: true }, db: { w: 1, l: 45, s: 15 } },
   plates: [{ w: 10, n: 6, d: 32, t: 5 }, { w: 5, n: 6, d: 25, t: 4.5 }, { w: 2.5, n: 8, d: 20, t: 3 }, { w: 1.25, n: 6, d: 15, t: 3 }], kb: 24
 };
 const GEAR = { bar: "Прямой гриф", ez: "W-гриф", db2: "Две гантели", db1: "Одна гантель", kb: "Гиря", pull: "Турник", none: "Другое: тренажёр, свой вес" };
@@ -310,7 +314,40 @@ function chart(p, u, big = wide()) {
 }
 // тренировка со всеми подходами, для большого экрана
 const sesFull = h => `<article class="ses"><button class="ln" data-a="session" data-v="${esc(h.id)}"><span><b class="mid">${esc(h.workout)}</b><br><span class="m">${dt(h.date)}, ${podh(sets(h).length)}</span></span><span><b>${ru(ton(h))}</b> <span class="m">кг</span></span></button>${(h.items || []).filter(i => i.sets?.length).map(i => `<div class="sl"><span>${esc(i.ex)}</span><span>${i.sets.map(s => `<i>${f(s.weight)}×${s.reps}</i>`).join("")}</span></div>`).join("") || '<p class="m">В этой записи нет подходов.</p>'}</article>`;
-const BF = [["chest", "Грудь"], ["biceps", "Бицепс"], ["waist", "Талия"], ["hips", "Бёдра"]];
+const BF = [["neck", "Шея"], ["chest", "Грудь"], ["biceps", "Бицепс"], ["waist", "Талия"], ["hips", "Ягодицы"], ["thigh", "Бедро"]];
+const MF = [["weight", "Вес"], ...BF], mu = q => q == "weight" ? "кг" : "см";
+const serie = q => bodyDates().filter(d => S.body[d][q] != null).map(d => [d, S.body[d][q]]);
+const sign = z => (z > 0 ? "+" : "−") + f(Math.abs(z));
+
+// ---------- силуэт ----------
+// Правая половина тела: x от середины, y сверху. Левая - зеркально
+const BODY = {
+  m: { head: [18, 23], torso: [[0, 42], [10, 46], [13, 58], [15, 68], [27, 77], [44, 83], [52, 98], [45, 118], [44, 138], [38, 160], [34, 180], [35, 197], [40, 216], [40, 232], [22, 243], [0, 240]],
+    arm: [[28, 84], [44, 82], [57, 91], [64, 112], [68, 132], [66, 150], [68, 166], [69, 184], [64, 206], [65, 220], [61, 236], [54, 236], [52, 222], [55, 205], [54, 184], [50, 164], [48, 146], [43, 124], [38, 102]],
+    leg: [[30, 212], [40, 220], [43, 244], [41, 274], [35, 302], [34, 318], [37, 338], [33, 364], [26, 390], [27, 402], [36, 411], [30, 415], [15, 413], [13, 398], [14, 376], [10, 350], [12, 322], [11, 302], [6, 274], [2, 242], [8, 226]],
+    ring: { neck: [0, 66, 15, 4], chest: [0, 116, 46, 9], biceps: [57, 130, 12, 4.5], waist: [0, 181, 35, 7], hips: [0, 219, 41, 8], thigh: [22, 258, 21, 6] },
+    lines: "M0 92V122M6 122Q24 132 41 114M6 122Q3 122 0 124M0 132V196M0 146H16M0 160H16M0 174H15M20 136Q18 168 22 192M46 96Q42 108 46 118M22 250Q30 276 24 298M14 314Q22 320 30 314M30 330Q34 346 28 366" },
+  w: { head: [16.5, 22], torso: [[0, 42], [7, 46], [8, 58], [10, 69], [22, 77], [36, 83], [41, 97], [37, 116], [36, 132], [30, 154], [26, 172], [30, 192], [40, 212], [43, 230], [22, 244], [0, 240]],
+    arm: [[24, 84], [36, 82], [46, 92], [50, 114], [51, 134], [51, 150], [53, 166], [54, 184], [52, 206], [54, 220], [51, 235], [45, 235], [44, 221], [46, 204], [45, 184], [42, 164], [40, 146], [37, 124], [33, 102]],
+    leg: [[30, 208], [42, 218], [44, 242], [40, 274], [32, 302], [30, 318], [32, 338], [28, 364], [21, 390], [22, 402], [29, 411], [24, 415], [12, 413], [11, 398], [12, 376], [9, 350], [11, 322], [10, 302], [6, 274], [2, 242], [8, 226]],
+    ring: { neck: [0, 66, 10.5, 3.5], chest: [0, 114, 38, 8], biceps: [44, 130, 8.5, 3.5], waist: [0, 172, 27, 6], hips: [0, 222, 43.5, 8.5], thigh: [23, 256, 20, 6] },
+    lines: "M3 124Q18 134 33 118M0 136V190M22 250Q29 276 22 298M12 314Q19 320 26 314" }
+};
+const smooth = P => { const n = P.length, a = i => P[(i + n) % n]; let d = `M${P[0]}`; for (let i = 0; i < n; i++) { const [p, q, r, t] = [a(i - 1), a(i), a(i + 1), a(i + 2)]; d += `C${(q[0] + (r[0] - p[0]) / 6).toFixed(1)} ${(q[1] + (r[1] - p[1]) / 6).toFixed(1)} ${(r[0] - (t[0] - q[0]) / 6).toFixed(1)} ${(r[1] - (t[1] - q[1]) / 6).toFixed(1)} ${r}`; } return d + "Z"; };
+// где стоят подписи: сторона и высота на рисунке 360×436
+const SPOT = { weight: ["L", 46], chest: ["L", 132], waist: ["L", 216], thigh: ["L", 300], neck: ["R", 78], biceps: ["R", 164], hips: ["R", 252] };
+function silhouette() {
+  const b = BODY[isAdmin() ? "m" : "w"], half = `<path d="${smooth(b.arm)}"/><path d="${smooth(b.leg)}"/>`, torso = smooth([...b.torso, ...b.torso.slice(1, -1).reverse().map(([x, y]) => [-x, y])]);
+  const flip = h => `<g>${h}</g><g transform="scale(-1,1)">${h}</g>`, on = q => q == S.part ? " on" : "";
+  const marks = BF.map(([q]) => {
+    const [x, y, rx, ry] = b.ring[q], [side, ly] = SPOT[q], d = side == "R" ? 1 : -1, X = d * x, e = X + d * rx, to = d * 82;
+    return `<path class="lead${on(q)}" d="M${e} ${y}L${d * Math.max(72, Math.abs(e) + 4)} ${ly - 14}H${to}"/><ellipse class="ring${on(q)}" cx="${X}" cy="${y}" rx="${rx}" ry="${ry}"/>`;
+  }).join("");
+  return `<div class="man"><svg viewBox="0 0 360 436" aria-hidden="true"><defs><linearGradient id="skin" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="420"><stop offset="0" stop-color="#8a7a6e"/><stop offset=".5" stop-color="#65564c"/><stop offset="1" stop-color="#40352e"/></linearGradient></defs><g transform="translate(180,8)"><ellipse cx="0" cy="416" rx="58" ry="7" fill="#0007"/><g fill="url(#skin)">${flip(half)}<path d="${torso}"/><ellipse cx="0" cy="32" rx="${b.head[0]}" ry="${b.head[1]}"/>${isAdmin() ? "" : '<circle cx="0" cy="5" r="9"/>'}</g><g fill="none" stroke="#1d1713" stroke-opacity=".4" stroke-width="1.6" stroke-linecap="round">${flip(`<path d="${b.lines}"/>`)}</g>${marks}</g></svg>${MF.map(([q, t]) => {
+    const a = serie(q), v = a.at(-1)?.[1], z = a.length > 1 ? v - a.at(-2)[1] : 0, [side, y] = SPOT[q];
+    return `<button class="p ${side}${on(q)}" style="${side == "L" ? "left" : "right"}:6px;top:${(y / 436 * 100).toFixed(1)}%" data-a="part" data-v="${q}" aria-pressed="${q == S.part}"><span class="m">${t}</span><b>${v == null ? "—" : f(v)}</b> <small>${v == null ? "" : mu(q)}${z ? " " + sign(z) : ""}</small></button>`;
+  }).join("")}</div>`;
+}
 
 const R = {
   boot: () => `<div class="sp"></div><h1 class="big">Трекер</h1><p class="m" style="margin-top:12px">Загружаю…</p><div class="sp"></div>`,
@@ -361,18 +398,18 @@ const R = {
     </div><div class="col b"><h2>${S.sel ? dt(S.sel) : "Все за месяц"}</h2>${l.map(h => wide() ? sesFull(h) : sesRow(h)).join("") || `<p class="m">${S.sel ? "В этот день тренировки не было." : "В этом месяце тренировок не было."}</p>${!S.sel && S.hist[0] && !S.hist[0].date.startsWith(S.m) ? '<button class="gh w" style="margin-top:14px" data-a="lastmon">К последней тренировке</button>' : ""}`}${S.hist.length ? `<button class="gh w" style="margin-top:20px" data-a="exask" data-v="${S.m}">Скачать в Excel</button>` : ""}</div>`;
   },
   progress: () => {
-    let h = hdr("Прогресс") + `<div class="seg">${["Сила", "Тело"].map(t => `<button data-a="seg" data-v="${t}" class="${S.seg == t ? "on" : ""}">${t}</button>`).join("")}</div>`;
-    if (S.seg == "Сила") {
-      const l = exAll(); if (!l.length) return h + '<p class="m">График появится после первой тренировки.</p>';
-      const n = l.some(x => x.name == S.ex) ? S.ex : l[0].name, a = hist(n), kg = a.some(x => best(x) > 0), fn = kg ? best : bestR, u = kg ? "кг" : "повторов", z = a.length ? fn(a[0]) - fn(a.at(-1)) : 0;
-      h += `<div class="col a">${wide() ? `<h2 class="mid">${esc(n)}</h2>` : ""}<button class="ln exs" data-a="exs" style="width:100%;text-align:left"><b style="font-size:21px">${esc(n)}</b><span class="o" style="font-weight:600;flex:none">Выбрать</span></button><p style="margin:8px 0 18px"><span class="big">${f(fn(a[0]))}</span> <span class="m">${u}${a.length > 1 ? `, ${z >= 0 ? "+" : "−"}${f(Math.abs(z))} с ${dt(a.at(-1).d)}` : ""}</span>${a[1] ? `<br><span class="m">Прошлый раз: ${f(fn(a[1]))} ${u}, ${dt(a[1].d)}</span>` : ""}</p>${chart(a.map(x => [x.d, fn(x)]).reverse(), u)}</div>`;
-      const by = {}; l.forEach(x => (by[x.w] ??= []).push(x));
-      return h + col("b", Object.entries(by).map(([w, q]) => `<h2>${esc(w)}</h2>${q.map(x => { const t = hist(x.name), k = t.some(y => best(y) > 0), g = k ? best : bestR, v = t[1] ? g(t[0]) - g(t[1]) : 0; return `<button class="r ${wide() && x.name == n ? "on" : ""}" data-a="ex" data-v="${esc(x.name)}"><b>${esc(x.name)}</b><span>${f(g(t[0]))} ${k ? "кг" : "повт."}${v ? ` <b class="${v > 0 ? "o" : "m"}">${v > 0 ? "+" : "−"}${f(Math.abs(v))}</b>` : ""}${t[1] ? `<br><span class="m">было ${f(g(t[1]))}</span>` : ""}</span></button>`; }).join("")}`).join(""));
-    }
-    const k = bodyDates(), w = k.filter(d => S.body[d].weight != null), a = w.at(-1);
-    return h + '<div class="col a">' + (a ? `<p style="margin-bottom:18px"><span class="big">${f(S.body[a].weight)}</span> <span class="m">кг, ${dt(a)}</span></p>${chart(w.map(d => [d, S.body[d].weight]), "кг")}` : '<p class="m">Вес и параметры ещё не записаны.</p>') + `<button class="cta" data-a="body" style="margin-top:20px;min-height:60px">Записать замеры</button>` +
-      (BF.some(([q]) => k.some(d => S.body[d][q] != null)) ? `<h2>Параметры</h2>${BF.map(([q, t]) => { const v = k.map(d => S.body[d][q]).filter(x => x != null), z = v.length > 1 ? v.at(-1) - v.at(-2) : 0; return v.length ? `<div class="r"><b>${t}</b><span>${f(v.at(-1))} см <span class="m">${z ? (z > 0 ? "+" : "−") + f(Math.abs(z)) : ""}</span></span></div>` : ""; }).join("")}` : "") + '</div><div class="col b">' +
-      (k.length ? `<h2>Записи</h2>${k.slice().reverse().map(d => `<div class="r"><span><b>${dt(d)}</b><br><span class="m">${[S.body[d].weight != null ? f(S.body[d].weight) + " кг" : "", ...BF.map(([q, t]) => S.body[d][q] != null ? `${t.toLowerCase()} ${f(S.body[d][q])}` : "")].filter(Boolean).join(", ")}</span></span><button class="m" data-a="delbody" data-v="${d}">Удалить</button></div>`).join("")}<button class="gh w" style="margin-top:14px;color:var(--bad)" data-a="clrask">Очистить все записи</button>` : "") + "</div>";
+    let h = hdr("Прогресс", "Рабочие веса по упражнениям") + '<div style="height:18px"></div>';
+    const l = exAll(); if (!l.length) return h + '<p class="m">График появится после первой тренировки.</p>';
+    const n = l.some(x => x.name == S.ex) ? S.ex : l[0].name, a = hist(n), kg = a.some(x => best(x) > 0), fn = kg ? best : bestR, u = kg ? "кг" : "повторов", z = a.length ? fn(a[0]) - fn(a.at(-1)) : 0;
+    h += `<div class="col a">${wide() ? `<h2 class="mid">${esc(n)}</h2>` : ""}<button class="ln exs" data-a="exs" style="width:100%;text-align:left"><b style="font-size:21px">${esc(n)}</b><span class="o" style="font-weight:600;flex:none">Выбрать</span></button><p style="margin:8px 0 18px"><span class="big">${f(fn(a[0]))}</span> <span class="m">${u}${a.length > 1 ? `, ${z >= 0 ? "+" : "−"}${f(Math.abs(z))} с ${dt(a.at(-1).d)}` : ""}</span>${a[1] ? `<br><span class="m">Прошлый раз: ${f(fn(a[1]))} ${u}, ${dt(a[1].d)}</span>` : ""}</p>${chart(a.map(x => [x.d, fn(x)]).reverse(), u)}</div>`;
+    const by = {}; l.forEach(x => (by[x.w] ??= []).push(x));
+    return h + col("b", Object.entries(by).map(([w, q]) => `<h2>${esc(w)}</h2>${q.map(x => { const t = hist(x.name), k = t.some(y => best(y) > 0), g = k ? best : bestR, v = t[1] ? g(t[0]) - g(t[1]) : 0; return `<button class="r ${wide() && x.name == n ? "on" : ""}" data-a="ex" data-v="${esc(x.name)}"><b>${esc(x.name)}</b><span>${f(g(t[0]))} ${k ? "кг" : "повт."}${v ? ` <b class="${v > 0 ? "o" : "m"}">${v > 0 ? "+" : "−"}${f(Math.abs(v))}</b>` : ""}${t[1] ? `<br><span class="m">было ${f(g(t[1]))}</span>` : ""}</span></button>`; }).join("")}`).join(""));
+  },
+  measure: () => {
+    const k = bodyDates(), q = S.part, t = MF.find(x => x[0] == q)[1], a = serie(q), v = a.at(-1), z = a.length > 1 ? v[1] - a[0][1] : 0, u = mu(q);
+    return hdr("Замеры", k.length ? `Последний раз: ${ago(k.at(-1))}` : "Пока ничего не записано") + `<div class="col a">${silhouette()}<button class="cta" data-a="body" style="margin-top:12px;min-height:60px">Записать замеры</button></div>
+    <div class="col b"><h2>${t}</h2>${v ? `<p style="margin:8px 0 18px"><span class="big">${f(v[1])}</span> <span class="m">${u}, ${dt(v[0])}</span>${a.length > 1 ? `<br><span class="m">${z ? `${sign(z)} ${u}` : "Без изменений"} с ${dt(a[0][0])}</span>` : ""}</p>${a.length > 1 ? chart(a, u) : '<p class="m">График появится после второго замера.</p>'}` : `<p class="m">Ещё не записано. Нажми «Записать замеры».</p>`}
+    ${k.length ? `<h2>Все записи</h2>${k.slice().reverse().map(d => `<div class="r rec"><button data-a="body" data-v="${d}"><b>${dt(d)}</b><br><span class="m">${MF.filter(([q]) => S.body[d][q] != null).map(([q, t]) => `${t.toLowerCase()} ${f(S.body[d][q])}`).join(", ")}</span></button><button class="m" data-a="body" data-v="${d}">Изменить</button></div>`).join("")}<button class="gh w" style="margin-top:14px;color:var(--bad)" data-a="clrask">Очистить все записи</button>` : ""}</div>`;
   },
   program: () => {
     const p = S.ed.prog, sw = isAdmin() ? `<div class="seg">${[["me", "Моя"], ["sofa", "Софы"]].map(([k, t]) => `<button data-a="who" data-v="${k}" class="${S.ed.who == k ? "on" : ""}">${t}</button>`).join("")}</div>` : '<div style="height:18px"></div>';
@@ -465,10 +502,10 @@ function animate(was, keep) {
 function draw(keep) {
   const was = look();
   const y = V.scrollTop; V.innerHTML = R[view]();
-  const nv = ["home", "history", "progress", "program"].includes(view) || (wide() && view == "profile");
-  document.body.classList.toggle("bar", nv); V.className = `pane v-${view} ${view == "progress" && S.seg == "Тело" ? "body" : ""} ` + (nv ? "n " : "") + (view == "rest" ? "rest" : "");
+  const nv = TABS.includes(view) || (wide() && view == "profile");
+  document.body.classList.toggle("bar", nv); V.className = `pane v-${view} ` + (nv ? "n " : "") + (view == "rest" ? "rest" : "");
   $("#nav").style.display = nv ? "" : "none";
-  $("#nav").innerHTML = (wide() ? '<span class="mid logo">Трекер</span>' : "") + [["home", "Сегодня"], ["history", "История"], ["progress", "Прогресс"], ["program", "Программа"]].map(([k, t]) => `<button data-a="go" data-v="${k}" class="${k == view ? "on" : ""}">${t}</button>`).join("") + (wide() ? `<span class="sp"></span>${netTag()}<button data-a="go" data-v="profile" class="me ${view == "profile" ? "on" : ""}">${face()}<span>${esc(S.nick)}</span></button>` : "");
+  $("#nav").innerHTML = (wide() ? '<span class="mid logo">Трекер</span>' : "") + [["home", "Сегодня"], ["history", "История"], ["progress", "Прогресс"], ["measure", "Замеры"], ["program", "Программа"]].map(([k, t]) => `<button data-a="go" data-v="${k}" class="${k == view ? "on" : ""}">${t}</button>`).join("") + (wide() ? `<span class="sp"></span>${netTag()}<button data-a="go" data-v="profile" class="me ${view == "profile" ? "on" : ""}">${face()}<span>${esc(S.nick)}</span></button>` : "");
   V.scrollTop = keep ? y : 0; if (view == "rest") tick(); net(); animate(was, keep);
 }
 function go(v) { if (v != "rest") clearInterval(timer); if (v == "home" && !S.prog[S.day]) S.day = suggest(); view = v; draw(); awake(["set", "rest"].includes(v)); }
@@ -510,7 +547,7 @@ function keepImages() {
 }
 
 // ---------- свайп между вкладками ----------
-const TABS = ["home", "history", "progress", "program"];
+const TABS = ["home", "history", "progress", "measure", "program"];
 let sw = null, sliding = false;
 V.addEventListener("touchstart", e => {
   sw = null; const t = e.touches[0];
@@ -646,14 +683,20 @@ const A = {
     toast("Тренировка удалена", () => { if (user?.uid != uid) return; back(); writeSession(uid, id, strip(o)).catch(() => toast("Не удалось вернуть тренировку")); });
     try { await commit(deleteDoc(ref)); } catch { back(); toast("Не удалось удалить тренировку"); }
   },
-  seg: v => { S.seg = v; draw(); }, ex: v => { S.ex = v; shut(); draw(); },
+  part: v => { S.part = v; draw(1); }, ex: v => { S.ex = v; shut(); draw(); },
   exs: () => sheet(`<h2 style="margin:0 0 12px">Упражнение</h2>${exAll().map(e => `<button class="r" data-a="ex" data-v="${esc(e.name)}"><b class="${e.name == S.ex ? "o" : ""}">${esc(e.name)}</b></button>`).join("")}`),
-  body: () => { const k = bodyDates(), l = q => { const d = k.filter(d => S.body[d][q] != null).at(-1); return d ? f(S.body[d][q]) : ""; }; sheet(`<h2 style="margin:0">Замеры</h2><p class="m">Заполни только то, что измерил${"\u00a0"}сегодня</p><label for="bd">Дата</label><input id="bd" type="date" value="${today()}" max="${today()}"><div class="g2">${[["weight", "Вес, кг"], ...BF.map(([q, t]) => [q, t + ", см"])].map(([q, t]) => `<div><label for="b-${q}">${t}</label><input id="b-${q}" inputmode="decimal" placeholder="${l(q)}"></div>`).join("")}</div><p id="be" role="alert" style="color:var(--bad);min-height:24px;margin-top:10px"></p><button class="cta" data-a="bodysave" style="margin-top:6px">Сохранить</button>`.replace("что измерил", "что есть")); },
+  // форма: в полях то, что уже записано на выбранную дату, серым - прошлые значения
+  body: d => {
+    d = d || today(); const x = S.body[d] || {}, prev = q => { const a = serie(q).filter(y => y[0] < d).at(-1); return a ? f(a[1]) : ""; };
+    sheet(`<h2 style="margin:0">Замеры</h2><p class="m">Заполни только то, что измерил. Серым показан прошлый результат</p><label for="bd">Дата</label><input id="bd" type="date" value="${d}" max="${today()}"><div class="g2">${MF.map(([q, t]) => `<div><label for="b-${q}">${t}, ${mu(q)}</label><input id="b-${q}" data-m="${q}" inputmode="decimal" placeholder="${prev(q)}" value="${x[q] != null ? f(x[q]) : ""}"></div>`).join("")}</div><p id="be" role="alert" style="color:var(--bad);min-height:24px;margin-top:10px"></p><button class="cta" data-a="bodysave" style="margin-top:6px">Сохранить</button><button class="gh w" id="bx" style="margin-top:8px;color:var(--bad);${S.body[d] ? "" : "display:none"}" data-a="bodydel">Удалить запись</button>`);
+    $("#bd").addEventListener("change", e => { const n = S.body[e.target.value] || {}; $("#bx").style.display = S.body[e.target.value] ? "" : "none"; D.querySelectorAll("[data-m]").forEach(i => { if (i.value == i.defaultValue) i.value = i.defaultValue = n[i.dataset.m] != null ? f(n[i.dataset.m]) : ""; }); });
+  },
+  bodydel: () => { const d = $("#bd").value; shut(); if (S.body[d]) A.delbody(d); },
   bodysave: async () => {
-    const d = $("#bd").value, p = {}, err = t => $("#be").textContent = t; if (!d) return err("Выбери дату");
-    for (const q of ["weight", ...BF.map(x => x[0])]) { const s = $("#b-" + q).value; if (!s.trim()) continue; const n = num(s); if (!n) return err(`Проверь число: ${s}`); p[q] = n; }
+    const d = $("#bd").value, p = {}, gone = [], err = t => $("#be").textContent = t; if (!d) return err("Выбери дату");
+    for (const q of ["weight", ...BF.map(x => x[0])]) { const s = $("#b-" + q).value; if (!s.trim()) { if (S.body[d]?.[q] != null) gone.push(q); continue; } const n = num(s); if (!n) return err(`Проверь число: ${s}`); p[q] = n; }
     if (!Object.keys(p).length) return err("Заполни хотя бы одно поле");
-    p.updatedAt = Date.now(); const o = S.body[d]; S.body[d] = { ...o, ...p }; shut(); draw(1);
+    p.updatedAt = Date.now(); const o = S.body[d]; S.body[d] = { ...o, ...p }; for (const q of gone) { delete S.body[d][q]; p[q] = deleteField(); } if (p[S.part] == null || gone.includes(S.part)) S.part = MF.find(([q]) => p[q] != null && !gone.includes(q))[0]; shut(); draw(1);
     try { await commit(setDoc(doc(db, "users", user.uid, "bodyWeekly", d), p, { merge: true })); toast("Замеры сохранены"); } catch { if (o) S.body[d] = o; else delete S.body[d]; draw(1); toast("Не удалось сохранить замеры"); }
   },
   delbody: async d => { const o = S.body[d], uid = user.uid, ref = doc(db, "users", uid, "bodyWeekly", d), back = () => { if (user?.uid == uid) { S.body[d] = o; draw(1); } }; delete S.body[d]; draw(1); toast("Запись удалена", () => { if (user?.uid != uid) return; back(); setDoc(ref, o).catch(() => toast("Не удалось вернуть запись")); }); try { await commit(deleteDoc(ref)); } catch { back(); toast("Не удалось удалить запись"); } },
@@ -758,7 +801,7 @@ function demoApi() {
     const w = N[(i + 1) % 3], k = Math.floor(i / 3), date = day(1 + Math.round(i * 2.4));
     M.set(`${U}sessions/d${i}`, { date, month: date.slice(0, 7), workout: w, createdAt: 1000 - i, items: P[w].map((e, j) => ({ ex: e.name, sets: Array.from({ length: parseInt(e.scheme) }, (_, q) => ({ setNo: q + 1, weight: Math.max(e.step, e.w - e.step * Math.round(k * (j % 2 ? .5 : .8))), reps: Math.max(6, parseInt(e.scheme.split("×")[1]) - (q > 1 ? q - 1 : 0)) })) })) });
   }
-  [[2, 78.4, 106, 38.5, 84, 99], [16, 79.1, 105, 38, 84.5, 100], [37, 79.9, 105, 38, 85.5, 100], [58, 80.6, 104, 37.5, 87, 101]].forEach(([n, weight, chest, biceps, waist, hips]) => M.set(U + "bodyWeekly/" + day(n), { weight, chest, biceps, waist, hips }));
+  [[2, 78.4, 106, 38.5, 84, 99], [16, 79.1, 105, 38, 84.5, 100], [37, 79.9, 105, 38, 85.5, 100], [58, 80.6, 104, 37.5, 87, 101]].forEach(([n, weight, chest, biceps, waist, hips], i) => M.set(U + "bodyWeekly/" + day(n), { weight, chest, biceps, waist, hips, neck: 39 - i * .5, thigh: 58 + i * .5 }));
   const ok = () => Promise.resolve(), no = () => { }, usr = { uid: "demo" }, snap = p => ({ id: p.split("/").pop(), exists: () => M.has(p), data: () => structuredClone(M.get(p)) });
   let cb;
   return {
