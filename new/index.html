@@ -341,7 +341,7 @@ function silhouette() {
   const flip = h => `<g>${h}</g><g transform="scale(-1,1)">${h}</g>`, on = q => q == S.part ? " on" : "";
   const marks = BF.map(([q]) => {
     const [x, y, rx, ry] = b.ring[q], [side, ly] = SPOT[q], d = side == "R" ? 1 : -1, X = d * x, e = X + d * rx, to = d * 82;
-    return `<path class="lead${on(q)}" d="M${e} ${y}L${d * Math.max(72, Math.abs(e) + 4)} ${ly - 14}H${to}"/><ellipse class="ring${on(q)}" cx="${X}" cy="${y}" rx="${rx}" ry="${ry}"/>`;
+    return `<path class="lead${on(q)}" d="M${e} ${y}L${d * Math.max(72, Math.abs(e) + 4)} ${ly - 14}H${to}"/>${(x ? [X, -X] : [0]).map(c => `<ellipse class="ring${on(q)}" cx="${c}" cy="${y}" rx="${rx}" ry="${ry}"/>`).join("")}`; // руки и ноги - сразу обе
   }).join("");
   return `<div class="man"><svg viewBox="0 0 360 436" aria-hidden="true"><defs><linearGradient id="skin" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="420"><stop offset="0" stop-color="#8a7a6e"/><stop offset=".5" stop-color="#65564c"/><stop offset="1" stop-color="#40352e"/></linearGradient></defs><g transform="translate(180,8)"><ellipse cx="0" cy="416" rx="58" ry="7" fill="#0007"/><g fill="url(#skin)">${flip(half)}<path d="${torso}"/><ellipse cx="0" cy="32" rx="${b.head[0]}" ry="${b.head[1]}"/>${isAdmin() ? "" : '<circle cx="0" cy="5" r="9"/>'}</g><g fill="none" stroke="#1d1713" stroke-opacity=".4" stroke-width="1.6" stroke-linecap="round">${flip(`<path d="${b.lines}"/>`)}</g>${marks}</g></svg>${MF.map(([q, t]) => {
     const a = serie(q), v = a.at(-1)?.[1], z = a.length > 1 ? v - a.at(-2)[1] : 0, [side, y] = SPOT[q];
