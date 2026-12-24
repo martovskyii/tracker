@@ -1,5 +1,5 @@
 // Запуск без интернета: страница, Firebase, шрифты и картинки берутся из памяти телефона
-const V = "724f91ac88", CORE = "core-" + V, IMG = "img-1", HOME = new URL("./", self.location).href;
+const V = "b01d07fc93", CORE = "core-" + V, IMG = "img-1", HOME = new URL("./", self.location).href;
 const CDN = ["app", "auth", "firestore"].map(m => `https://www.gstatic.com/firebasejs/10.12.5/firebase-${m}.js`);
 const FONTS = "https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@700;800&family=Sofia+Sans:wght@400;600;700&display=swap", XLSX = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";
 
