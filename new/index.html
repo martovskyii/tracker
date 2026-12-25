@@ -58,6 +58,7 @@ svg circle{transform-box:fill-box;transform-origin:center}#fill{transition:trans
 .iv{width:72px;height:56px;background:#efe3d5;border-radius:14px;flex:none;padding:5px;display:grid;place-items:center}.iv svg{height:46px}@media(max-width:999px){nav{padding-left:4px;padding-right:4px}nav button{font-size:13.5px;letter-spacing:-.01em}}.r.iv1>span:nth-child(2){flex:1;min-width:0;text-align:left}
 @media(max-height:700px){.ld{padding:8px 14px 4px;margin-top:8px}.ld .mid{font-size:28px}.ld>svg{max-height:70px;width:calc(100% + 14px);margin-left:-14px}.ld.row>svg{height:72px}.ld.no{padding:10px 14px 12px}.v-set .ld~.st .num.s{font-size:66px}.v-set .ld~.st button{height:58px;min-height:58px}.v-set .ld~.st .tap{height:auto}.v-set .ld~.prev{margin:6px 0}.v-set .exh{margin-top:0}.v-set .exh .th{width:56px;height:56px}.v-set .sets{margin:8px 0}}
 @media(min-width:1000px){.v-set .ld,.pane.rest .ld{padding:16px 22px 10px}.ld .mid{font-size:48px}.ld .m{font-size:16px!important}.ld>svg{max-height:min(150px,15vh);width:calc(100% + 22px);margin-left:-22px}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 12px}.chips button{background:var(--pan);border-radius:22px;padding:0 16px;min-height:44px;font-weight:600;color:var(--mut)}.chips .on{background:var(--fg);color:var(--ink)}.cn{margin-bottom:12px;font-size:15px}.cx .exb{display:flex;gap:14px;align-items:center;text-align:left;flex:1;min-width:0}.cx .th{width:92px;height:76px;object-position:50% 12%}.ck{width:50px;height:50px;border-radius:50%;background:var(--pan);font-size:25px;font-weight:600;flex:none}.ck.on{background:var(--or);color:var(--ink)}#cbar{position:sticky;bottom:max(0px,env(safe-area-inset-bottom));z-index:2;padding-top:10px}#cbar .cta{min-height:62px;box-shadow:0 8px 28px #000000a6}.two2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two2 .ph{height:190px;object-fit:cover;object-position:50% 25%}.cin{margin:0 0 14px}
 @media(min-width:1000px){
 body{max-width:none;display:grid;grid-template-columns:1fr}body.bar{grid-template-columns:232px minmax(0,1fr)}
 nav{position:static;grid-column:1;grid-row:1;flex-direction:column;gap:4px;height:100dvh;padding:32px 16px 20px;border:0;border-right:1px solid var(--line)}nav button{flex:none;height:52px;text-align:left;padding:0 18px;font-size:18px}nav .me{display:flex;align-items:center;gap:12px;height:64px;padding:0 12px}nav .me .face{width:44px;height:44px;flex:none}nav .me span{overflow:hidden;text-overflow:ellipsis}nav .logo{font-size:44px;padding:0 18px 22px}nav .net{padding:0 18px 8px}
@@ -69,7 +70,7 @@ h1.mid{font-size:68px}.col>h2:first-child{margin-top:0}.r{padding:15px 0}.col .c
 .ses{padding:22px 0;border-top:1px solid var(--line)}.ses>.ln{width:100%;text-align:left;margin-bottom:10px}.ses .mid{font-size:34px;font-weight:800}.sl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;padding:5px 0}.sl>span:last-child{display:flex;flex-wrap:wrap;gap:2px 16px;color:var(--mut)}.sl i{font-style:normal}
 .bar .v-progress{grid-template-columns:minmax(0,760px) minmax(280px,400px)}.v-progress>.seg{grid-column:1/-1;width:320px;margin:22px 0 32px}.v-progress .exs{display:none}.v-progress h2.mid{font-size:44px;margin-bottom:10px}.v-progress .r.on b:first-child{color:var(--or)}
 .pt circle,.pt text{opacity:0;pointer-events:none}.pt text{fill:var(--fg);font-size:15px;paint-order:stroke;stroke:var(--bg);stroke-width:6px}.pt:hover circle,.pt:hover text{opacity:1}
-.bar .v-measure{grid-template-columns:minmax(0,520px) minmax(0,640px)}.v-measure .b>h2:first-child{margin-top:14px}.man .p{width:128px}.man .p b{font-size:42px}.bar .v-program{display:block}.bar2{margin:22px 0 26px}.bar2 .seg{width:300px;margin:0}.bar2 .cta{width:auto;min-height:56px;padding:0 28px;font-size:18px}.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:20px;align-items:start}.bc{background:var(--pan);border-radius:28px;padding:24px}.bc h2{margin:0;font-size:42px;overflow-wrap:anywhere}.bc .gh,.bc .mv{background:var(--line)}.bc .mv button{width:40px}.exb{display:flex;gap:12px;align-items:center;text-align:left;flex:1;min-width:0}.mv.v button{width:34px}.act{margin-top:10px}.act button{flex:1}
+.bar .v-measure{grid-template-columns:minmax(0,520px) minmax(0,640px)}.v-measure .b>h2:first-child{margin-top:14px}.man .p{width:128px}.man .p b{font-size:42px}.bar .v-program,.bar .v-catalog{display:block}.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:0 40px}.v-catalog #cbar{max-width:420px;bottom:0}.bar2{margin:22px 0 26px}.bar2 .seg{width:300px;margin:0}.bar2 .cta{width:auto;min-height:56px;padding:0 28px;font-size:18px}.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:20px;align-items:start}.bc{background:var(--pan);border-radius:28px;padding:24px}.bc h2{margin:0;font-size:42px;overflow-wrap:anywhere}.bc .gh,.bc .mv{background:var(--line)}.bc .mv button{width:40px}.exb{display:flex;gap:12px;align-items:center;text-align:left;flex:1;min-width:0}.mv.v button{width:34px}.act{margin-top:10px}.act button{flex:1}
 .bar .v-profile{grid-template-columns:repeat(2,minmax(0,480px))}.v-profile .b{padding-top:62px}.who .face{width:120px;height:120px}
 .pane.v-set{display:grid;grid-template-columns:minmax(220px,320px) minmax(380px,560px) minmax(230px,340px);gap:56px;justify-content:center;padding-bottom:32px;min-height:0}.v-set .l{overflow:auto}.v-set .l h2{font-size:44px;margin:0 0 20px}.v-set .l .r{border:0;border-radius:18px;padding:14px 16px}.v-set .l .r>span{text-align:left}.v-set .l .r.on{background:var(--pan)}.v-set .l .pips{margin-top:9px}.v-set .l .pips i{height:6px;max-width:34px}.v-set .mn{display:flex;flex-direction:column;min-height:0}.v-set .mn .cta{max-width:none}.exn{font-size:52px!important;margin:8px 0 6px;overflow-wrap:anywhere}.v-set .num{font-size:min(190px,22vh)}.v-set .num.s{font-size:min(130px,16vh)}.v-set .i{overflow:auto}.v-set .i .ph{margin:0 0 12px;max-height:34vh}.v-set .i .prev{text-align:left;font-size:18px}.v-set .i .prev div{justify-content:flex-start}.fin{grid-template-columns:150px 1fr}
 .keys{text-align:center;margin-top:14px;font-size:15px}kbd{display:inline-block;min-width:26px;padding:2px 7px;margin:0 3px 0 8px;border-radius:7px;background:var(--pan);color:var(--fg);font:600 14px "Sofia Sans",sans-serif;text-align:center}
@@ -416,7 +417,11 @@ const R = {
     if (!p) return hdr("Программа") + sw + `<p class="m">${S.ed.err ? "Не удалось загрузить программу." : "Загружаю…"}</p>${S.ed.err ? `<button class="gh w" style="margin-top:14px" data-a="who" data-v="${S.ed.who}">Повторить</button>` : ""}`;
     if (wide()) return hdr("Программа") + `<div class="ln bar2">${isAdmin() ? sw : "<span></span>"}<button class="cta" data-a="newwk">Новая тренировка</button></div><div class="board">${Object.keys(p).map((d, i, a) => `<section class="bc" data-col="${esc(d)}"><div class="ln"><h2 class="mid">${esc(d)}</h2><span class="mv"><button data-a="mvwk" data-v="${i},-1" aria-label="Левее" ${i ? "" : "disabled"}>←</button><button data-a="mvwk" data-v="${i},1" aria-label="Правее" ${i < a.length - 1 ? "" : "disabled"}>→</button></span></div>${sub(d, S.ed.subs) ? `<p class="m">${esc(sub(d, S.ed.subs))}</p>` : ""}<div style="margin:14px 0">${p[d].map((e, i, a) => `<div class="r"><button data-a="exedit" data-v="${i}" class="exb">${img(pic(e), "th", "width:48px;height:48px;border-radius:12px")}<span style="min-width:0"><b>${esc(e.name)}</b><br><span class="m">${esc(e.scheme)}${gearTag(e)}</span></span></button><span class="mv v"><button data-a="mvex" data-v="${i},-1" aria-label="Выше" ${i ? "" : "disabled"}>↑</button><button data-a="mvex" data-v="${i},1" aria-label="Ниже" ${i < a.length - 1 ? "" : "disabled"}>↓</button></span></div>`).join("") || '<p class="m">Пока пусто</p>'}</div><button class="gh w" data-a="exedit" data-v="-1">Добавить упражнение</button><div class="ln act"><button class="m" data-a="renwk">Изменить</button><button class="m" data-a="dupwk">Дублировать</button><button class="m" data-a="delwk">Удалить</button></div></section>`).join("")}</div>`;
     if (S.wk != null && p[S.wk]) return `<div class="ln"><button class="gh sm" data-a="wk" data-v="">‹ Назад</button><span><button class="m" data-a="renwk" style="padding:0 12px">Изменить</button><button class="m" data-a="delwk">Удалить</button></span></div>${title(S.wk)}${sub(S.wk, S.ed.subs) ? `<p style="margin-bottom:6px">${esc(sub(S.wk, S.ed.subs))}</p>` : ""}<p class="m" style="margin-bottom:14px">${S.ed.who == "sofa" ? "Программа Софы. " : ""}Нажми на упражнение, чтобы изменить</p>${p[S.wk].map((e, i, a) => `<div class="r"><button data-a="exedit" data-v="${i}" style="text-align:left;flex:1;display:flex;gap:12px;align-items:center;min-width:0">${img(pic(e), "th", "width:48px;height:48px;border-radius:12px")}<span style="min-width:0"><b>${esc(e.name)}</b><br><span class="m">${esc(e.scheme)}${gearTag(e)}</span></span></button><span class="mv"><button data-a="mvex" data-v="${i},-1" aria-label="Выше" ${i ? "" : "disabled"}>↑</button><button data-a="mvex" data-v="${i},1" aria-label="Ниже" ${i < a.length - 1 ? "" : "disabled"}>↓</button></span></div>`).join("")}<button class="cta" data-a="exedit" data-v="-1" style="margin-top:18px;min-height:60px">Добавить упражнение</button><button class="gh w" style="margin-top:8px" data-a="dupwk">Дублировать тренировку</button>`;
-    return hdr("Программа") + sw + Object.keys(p).map((d, i, a) => `<div class="r" style="padding:16px 0"><button data-a="wk" data-v="${esc(d)}" style="text-align:left;flex:1;min-width:0"><span class="mid" style="font-size:42px">${esc(d)}</span><br>${sub(d, S.ed.subs) ? `<span>${esc(sub(d, S.ed.subs))}</span><br>` : ""}<span class="m">${p[d].map(e => esc(e.name)).join(", ") || "Пока пусто"}</span></button><span class="mv"><button data-a="mvwk" data-v="${i},-1" aria-label="Выше" ${i ? "" : "disabled"}>↑</button><button data-a="mvwk" data-v="${i},1" aria-label="Ниже" ${i < a.length - 1 ? "" : "disabled"}>↓</button></span></div>`).join("") + `<button class="cta" data-a="newwk" style="margin-top:18px;min-height:60px">Новая тренировка</button>`;
+    return hdr("Программа") + sw + (S.inv && S.ed.uid == user.uid ? `<button class="pick1 cin" data-a="go" data-v="catalog"><span><b>Каталог упражнений</b><br><span class="m">${Object.values(CAT).flat().length} упражнений с фото, для дома</span></span><i>›</i></button>` : "") + Object.keys(p).map((d, i, a) => `<div class="r" style="padding:16px 0"><button data-a="wk" data-v="${esc(d)}" style="text-align:left;flex:1;min-width:0"><span class="mid" style="font-size:42px">${esc(d)}</span><br>${sub(d, S.ed.subs) ? `<span>${esc(sub(d, S.ed.subs))}</span><br>` : ""}<span class="m">${p[d].map(e => esc(e.name)).join(", ") || "Пока пусто"}</span></button><span class="mv"><button data-a="mvwk" data-v="${i},-1" aria-label="Выше" ${i ? "" : "disabled"}>↑</button><button data-a="mvwk" data-v="${i},1" aria-label="Ниже" ${i < a.length - 1 ? "" : "disabled"}>↓</button></span></div>`).join("") + `<button class="cta" data-a="newwk" style="margin-top:18px;min-height:60px">Новая тренировка</button>`;
+  },
+  catalog: () => {
+    const g = CAT[S.cat] ? S.cat : Object.keys(CAT)[0], p = picked();
+    return (wide() ? "" : '<div class="ln"><button class="gh sm" data-a="go" data-v="program">‹ Программа</button></div>') + `<div class="ln"><div><h1 class="mid" style="margin-top:12px">Каталог</h1><p class="m">Отметь упражнения плюсом и добавь их в тренировку</p></div></div><div class="chips">${Object.keys(CAT).map(k => `<button data-a="catg" data-v="${k}" class="${k == g ? "on" : ""}" aria-pressed="${k == g}">${k}</button>`).join("")}</div>${CNOTE[g] ? `<p class="m cn">${CNOTE[g]}</p>` : ""}<div class="cgrid">${CAT[g].map(e => catCard(e, p)).join("")}</div><div id="cbar">${catBar()}</div>`;
   },
   profile: () => {
     const n = Object.keys(pending(user.uid)).length;
@@ -502,10 +507,10 @@ function animate(was, keep) {
 function draw(keep) {
   const was = look();
   const y = V.scrollTop; V.innerHTML = R[view]();
-  const nv = TABS.includes(view) || (wide() && view == "profile");
+  const nv = TABS.includes(view) || (wide() && ["profile", "catalog"].includes(view));
   document.body.classList.toggle("bar", nv); V.className = `pane v-${view} ` + (nv ? "n " : "") + (view == "rest" ? "rest" : "");
   $("#nav").style.display = nv ? "" : "none";
-  $("#nav").innerHTML = (wide() ? '<span class="mid logo">Трекер</span>' : "") + [["home", "Сегодня"], ["history", "История"], ["progress", "Прогресс"], ["measure", "Замеры"], ["program", "Программа"]].map(([k, t]) => `<button data-a="go" data-v="${k}" class="${k == view ? "on" : ""}">${t}</button>`).join("") + (wide() ? `<span class="sp"></span>${netTag()}<button data-a="go" data-v="profile" class="me ${view == "profile" ? "on" : ""}">${face()}<span>${esc(S.nick)}</span></button>` : "");
+  $("#nav").innerHTML = (wide() ? '<span class="mid logo">Трекер</span>' : "") + [["home", "Сегодня"], ["history", "История"], ["progress", "Прогресс"], ["measure", "Замеры"], ["program", "Программа"], ...(wide() && S.inv ? [["catalog", "Каталог"]] : [])].map(([k, t]) => `<button data-a="go" data-v="${k}" class="${k == view ? "on" : ""}">${t}</button>`).join("") + (wide() ? `<span class="sp"></span>${netTag()}<button data-a="go" data-v="profile" class="me ${view == "profile" ? "on" : ""}">${face()}<span>${esc(S.nick)}</span></button>` : "");
   V.scrollTop = keep ? y : 0; if (view == "rest") tick(); net(); animate(was, keep);
 }
 function go(v) { if (v != "rest") clearInterval(timer); if (v == "home" && !S.prog[S.day]) S.day = suggest(); view = v; draw(); awake(["set", "rest"].includes(v)); }
@@ -717,7 +722,7 @@ mvex: v => { const [i, d] = v.split(",").map(Number), n = copy(S.ed.prog), l = n
   mvwk: v => { const [i, d] = v.split(",").map(Number), o = S.ed.prog, k = Object.keys(o); if (!k[i + d]) return; [k[i + d], k[i]] = [k[i], k[i + d]]; saveProg(Object.fromEntries(k.map(x => [x, o[x]]))); },
   dupwk: () => { const o = S.ed.prog, t = uniq(S.wk, Object.keys(o)), n = {}; for (const k in o) { n[k] = o[k]; if (k == S.wk) n[t] = copy(o[k]); } const subs = { ...S.ed.subs, [t]: sub(S.wk, S.ed.subs) }, back = undoProg(o); S.wk = t; V.scrollTop = 0; saveProg(n, subs); toast("Это копия, можно менять", () => { S.wk = null; back(); }); },
   dupex: i => { const o = S.ed.prog, n = copy(o), l = n[S.wk], { aka, ...e } = l[i]; e.name = uniq(e.name, l.map(x => x.name)); l.splice(+i + 1, 0, e); shut(); saveProg(n); toast("Копия добавлена", undoProg(o)); },
-  exedit: i => { const e = S.ed.prog[S.wk][i] || { name: "", scheme: "3×10" }; sheet(`<h2 style="margin:0">${i < 0 ? "Новое упражнение" : "Упражнение"}</h2><label for="en">Название</label><input id="en" value="${esc(e.name)}" placeholder="Например: Тяга к поясу"><div class="g2"><div><label for="es">Подходы × повторы</label><input id="es" value="${esc(e.scheme)}" placeholder="3×8–12"></div><div><label for="et">Шаг веса, кг</label><input id="et" inputmode="decimal" value="${f(e.step || 2.5)}"></div></div>${S.inv && S.ed.uid == user.uid ? `<label for="eg">Снаряд. Для грифов и гантелей шаг веса считается по блинам</label><select id="eg"><option value="">Определить по названию</option>${Object.entries(GEAR).map(([k, t]) => `<option value="${k}" ${e.gear == k ? "selected" : ""}>${t}</option>`).join("")}</select>` : ""}<label for="ev">Ссылка на видео</label><input id="ev" type="url" placeholder="https://" value="${hasVideo(e) ? esc(e.video) : ""}"><label for="ep">Ссылка на картинку</label><input id="ep" type="url" placeholder="https://" value="${esc(pic(e))}"><p id="ee" role="alert" style="color:var(--bad);min-height:24px;margin-top:10px"></p><button class="cta" data-a="exsave" data-v="${i}" style="margin-top:6px">Сохранить</button>${i < 0 ? "" : `<button class="gh w" style="margin-top:8px" data-a="dupex" data-v="${i}">Дублировать</button><button class="gh w" style="margin-top:8px;color:var(--bad)" data-a="exdel" data-v="${i}">Удалить из программы</button>`}`); },
+  exedit: i => { const e = S.ed.prog[S.wk][i] || { name: "", scheme: "3×10" }; sheet(`<h2 style="margin:0">${i < 0 ? "Новое упражнение" : "Упражнение"}</h2>${i < 0 && S.inv && S.ed.uid == user.uid ? '<button class="gh w" style="margin-top:14px" data-a="tocat">Выбрать из каталога с фото</button>' : ""}<label for="en">Название</label><input id="en" value="${esc(e.name)}" placeholder="Например: Тяга к поясу"><div class="g2"><div><label for="es">Подходы × повторы</label><input id="es" value="${esc(e.scheme)}" placeholder="3×8–12"></div><div><label for="et">Шаг веса, кг</label><input id="et" inputmode="decimal" value="${f(e.step || 2.5)}"></div></div>${S.inv && S.ed.uid == user.uid ? `<label for="eg">Снаряд. Для грифов и гантелей шаг веса считается по блинам</label><select id="eg"><option value="">Определить по названию</option>${Object.entries(GEAR).map(([k, t]) => `<option value="${k}" ${e.gear == k ? "selected" : ""}>${t}</option>`).join("")}</select>` : ""}<label for="ev">Ссылка на видео</label><input id="ev" type="url" placeholder="https://" value="${hasVideo(e) ? esc(e.video) : ""}"><label for="ep">Ссылка на картинку</label><input id="ep" type="url" placeholder="https://" value="${esc(pic(e))}"><p id="ee" role="alert" style="color:var(--bad);min-height:24px;margin-top:10px"></p><button class="cta" data-a="exsave" data-v="${i}" style="margin-top:6px">Сохранить</button>${i < 0 ? "" : `<button class="gh w" style="margin-top:8px" data-a="dupex" data-v="${i}">Дублировать</button><button class="gh w" style="margin-top:8px;color:var(--bad)" data-a="exdel" data-v="${i}">Удалить из программы</button>`}`); },
   exsave: i => {
     const err = t => $("#ee").textContent = t, name = $("#en").value.trim(), sch = $("#es").value.trim(), video = $("#ev").value.trim(), p = $("#ep").value.trim(), step = num($("#et").value);
     if (!name) return err("Напиши название"); if (!sch) return err("Напиши подходы и повторы, например 3×10"); if (!step) return err("Проверь шаг веса"); if ((video && !isUrl(video)) || (p && !isUrl(p))) return err("Ссылка должна начинаться с https://");
@@ -734,6 +739,25 @@ mvex: v => { const [i, d] = v.split(",").map(Number), n = copy(S.ed.prog), l = n
   },
   exdel: i => { const o = S.ed.prog, n = copy(o); n[S.wk].splice(i, 1); shut(); saveProg(n); toast("Упражнение удалено", undoProg(o)); },
   delwk: () => { const o = S.ed.prog, n = copy(o); if (Object.keys(n).length < 2) return toast("Нужна хотя бы одна тренировка"); delete n[S.wk]; S.wk = null; saveProg(n); toast("Тренировка удалена из программы", undoProg(o)); },
+  tocat: () => { shut(); go("catalog"); },
+  catg: g => { S.cat = g; draw(); },
+  catex: n => { const e = catBy(n), on = picked().includes(n), w = inProg(n); sheet(`<h2 style="margin:0">${esc(n)}</h2><p class="m">${esc(e.eq)}, ${esc(e.scheme)}</p><div class="two2">${img(cph(e), "ph")}${img(cph(e, 1), "ph")}</div>${e.tip ? `<p>${esc(e.tip[0].toUpperCase() + e.tip.slice(1))}.</p>` : ""}${e.low ? '<p class="o" style="margin-top:8px">Нагружает поясницу. Если она болит, лучше выбрать другое.</p>' : ""}${w.length ? `<p class="m" style="margin-top:8px">Уже есть в программе: ${esc(w.join(", "))}</p>` : ""}<button class="${on ? "gh w" : "cta"}" style="margin-top:18px" data-a="catpick" data-v="${esc(n)}">${on ? "Убрать из выбранных" : "Выбрать"}</button>`); },
+  catpick: n => {
+    const l = picked(), on = !l.includes(n); ls.set(catKey(), on ? [...l, n] : l.filter(x => x != n));
+    V.querySelectorAll(".ck").forEach(b => { if (b.dataset.v == n) { b.classList.toggle("on", on); b.textContent = on ? "✓" : "+"; b.setAttribute("aria-pressed", on); } });
+    const c = $("#cbar"); if (c) c.innerHTML = catBar();
+    if (D.open) D.querySelector("#cw") ? (picked().length ? A.catadd() : shut()) : shut();
+  },
+  catadd: () => { const l = picked(); if (!l.length) return; sheet(`<h2 style="margin:0">Куда добавить</h2><div id="cw">${Object.keys(S.prog || {}).map(w => { const k = l.filter(n => !S.prog[w].some(e => e.name == n)).length; return `<button class="r" data-a="catto" data-v="${esc(w)}" ${k ? "" : "disabled"}><b>${esc(w)}</b><span class="m">${k == l.length ? pl(S.prog[w].length, "упражнение", "упражнения", "упражнений") : k ? `добавится ${k}, остальные уже есть` : "всё уже есть"}</span></button>`; }).join("")}</div><label for="cn">Или новая тренировка</label><input id="cn" placeholder="Например: Грудь, плечи, трицепс"><p id="ce" role="alert" style="color:var(--bad);min-height:24px;margin-top:8px"></p><button class="cta" data-a="catnew">Создать и добавить</button><h2>Выбрано: ${l.length}</h2>${l.map(n => `<div class="r"><b>${esc(n)}</b><button class="m" data-a="catpick" data-v="${esc(n)}">Убрать</button></div>`).join("")}`); },
+  catnew: () => { const t = $("#cn").value.trim(); if (!t) return $("#ce").textContent = "Напиши название"; if (Object.keys(S.prog || {}).some(k => k.toLowerCase() == t.toLowerCase())) return $("#ce").textContent = "Такая тренировка уже есть, выбери её выше"; A.catto(t); },
+  catto: w => {
+    if (!S.prog) return toast("Сначала дождись загрузки программы");
+    S.ed = { who: "me", uid: user.uid, prog: S.prog, subs: S.subs };
+    const o = S.prog, n = copy(o), l = n[w] ??= [], was = picked(), add = was.filter(x => !l.some(e => e.name == x)).map(catBy);
+    l.push(...add.map(e => ({ name: e.name, scheme: e.scheme, step: e.gear == "none" || e.gear == "pull" ? 1.25 : 2.5, video: "https://drive.google.com/", machine: "", photo: cph(e), ...(e.gear ? { gear: e.gear } : {}) })));
+    ls.set(catKey(), []); shut(); S.wk = w; view = "program"; V.scrollTop = 0; saveProg(n); V.scrollTop = 0; keepImages();
+    const back = undoProg(o); toast(`Добавлено: ${add.length}`, () => { if (!o[w]) S.wk = null; ls.set(catKey(), was); back(); });
+  },
   newwk: () => { sheet('<h2 style="margin:0">Новая тренировка</h2><label for="nw">Название</label><input id="nw" placeholder="Например: Спина"><label for="ns">Подпись, необязательно</label><input id="ns" placeholder="Например: Акцент на широчайшие"><p id="ne" role="alert" style="color:var(--bad);min-height:24px;margin-top:10px"></p><button class="cta" data-a="wksave" data-v="">Создать</button>'); $("#nw").focus(); },
   renwk: () => { sheet(`<h2 style="margin:0">Название тренировки</h2><label for="nw">Прошлые записи останутся под старым названием</label><input id="nw" value="${esc(S.wk)}"><label for="ns">Подпись</label><input id="ns" value="${esc(sub(S.wk, S.ed.subs))}" placeholder="Например: Акцент на ягодицы"><p id="ne" role="alert" style="color:var(--bad);min-height:24px;margin-top:10px"></p><button class="cta" data-a="wksave" data-v="1">Сохранить</button>`); },
   wksave: r => { const t = $("#nw").value.trim(), o = S.ed.prog, n = {}; if (!t) return $("#ne").textContent = "Напиши название"; if (Object.keys(o).some(k => k.toLowerCase() == t.toLowerCase() && !(r && k == S.wk))) return $("#ne").textContent = "Такая тренировка уже есть"; for (const k in o) n[r && k == S.wk ? t : k] = copy(o[k]); if (!r) n[t] = []; const subs = { ...S.ed.subs, [t]: $("#ns").value.trim() }; if (r && t != S.wk) delete subs[S.wk]; S.wk = t; shut(); saveProg(n, subs); },
@@ -784,6 +808,141 @@ window.addEventListener("online", () => { net(); if (user) for (const [id, x] of
 
 
 // ---------- демо ----------
+// ---------- каталог упражнений ----------
+// Строка: название|снаряд словами|снаряд|фото|l = нагружает поясницу|подсказка к фото|подходы
+// Фото не наши, поэтому лежат по ссылке в открытой базе упражнений, а не в этом репозитории
+const CPH = "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/";
+const CAT = {}, CNOTE = {};
+{ let g, d; for (const l of `#Спина|3×8–12|Варианты с хватами зависят от того, как сделан и где висит турник.
+Подтягивания широким хватом|Турник|pull|Pullups
+Подтягивания обратным хватом|Турник|pull|Chin-Up
+Подтягивания узким хватом|Турник|pull|Gironda_Sternum_Chins||руки ставь уже, ладони от себя
+Подтягивания нейтральным хватом|Турник с параллельными ручками|pull|V-Bar_Pullup
+Австралийские подтягивания|Низкий турник|pull|Inverted_Row
+Тяга штанги в наклоне|Прямой гриф|bar|Bent_Over_Barbell_Row|l
+Тяга штанги обратным хватом|Прямой гриф|bar|Reverse_Grip_Bent-Over_Rows|l
+Тяга W-грифа в наклоне|W-гриф|ez|Bent_Over_Barbell_Row|l|на фото прямой гриф
+Тяга гантели одной рукой|Гантель, диван|db1|One-Arm_Dumbbell_Row
+Тяга двух гантелей в наклоне|Две гантели|db2|Bent_Over_Two-Dumbbell_Row|l
+Тяга гири одной рукой|Гиря|kb|One-Arm_Kettlebell_Row
+Пуловер лёжа на полу|Гантель|db1|Bent-Arm_Dumbbell_Pullover||на фото скамья, ты ложишься на пол
+Шраги со штангой|Прямой гриф|bar|Barbell_Shrug
+Шраги с гантелями|Две гантели|db2|Dumbbell_Shrug
+Шраги с гирей|Гиря|kb|Dumbbell_Shrug||на фото гантели
+Становая тяга|Прямой гриф|bar|Barbell_Deadlift|l
+Румынская тяга|Прямой гриф|bar|Romanian_Deadlift|l
+Становая тяга сумо|Прямой гриф|bar|Sumo_Deadlift|l
+Наклоны со штангой|Прямой гриф|bar|Good_Morning|l
+#Грудь|3×8–12|Жим на полу короче по амплитуде, но грудь нагружает хорошо. Для полного жима нужна скамья.
+Отжимания от пола|Свой вес|none|Pushups
+Отжимания с блином на спине|Блин|none|Pushups||на фото без блина
+Отжимания с ногами на диване|Диван|none|Decline_Push-Up
+Отжимания с руками на диване|Диван|none|Incline_Push-Up
+Жим штанги лёжа на полу|Прямой гриф|bar|Floor_Press
+Жим W-грифа лёжа на полу|W-гриф|ez|Close-Grip_EZ-Bar_Press||на фото скамья, ты ложишься на пол
+Жим гантелей лёжа на полу|Две гантели|db2|Dumbbell_Floor_Press
+Жим гантелей нейтральным хватом|Две гантели|db2|Dumbbell_Bench_Press_with_Neutral_Grip||на фото скамья, ты ложишься на пол
+Разведение гантелей лёжа на полу|Две гантели|db2|Dumbbell_Flyes||на фото скамья, ты ложишься на пол
+Сведение гантелей лёжа на полу|Две гантели|db2|Dumbbell_Flyes||это то же движение, что и разведение
+Пуловер с гантелью|Гантель|db1|Straight-Arm_Dumbbell_Pullover||на фото скамья
+Жим гири лёжа на полу|Гиря|kb|One-Arm_Kettlebell_Floor_Press
+Отжимания узким хватом|Свой вес|none|Push-Ups_-_Close_Triceps_Position
+Отжимания с широкой постановкой рук|Свой вес|none|Push-Up_Wide
+Отжимания с паузой в нижней точке|Свой вес|none|Pushups||внизу задержись на 1–2 секунды
+#Бицепс|3×8–12|
+Подъём прямого грифа на бицепс|Прямой гриф|bar|Barbell_Curl
+Подъём W-грифа на бицепс|W-гриф|ez|EZ-Bar_Curl
+Подъём гантелей одновременно|Две гантели|db2|Dumbbell_Bicep_Curl
+Подъём гантелей попеременно|Две гантели|db2|Dumbbell_Alternate_Bicep_Curl
+Молотки|Две гантели|db2|Hammer_Curls
+Молотки с гирей|Гиря|kb|Hammer_Curls||на фото гантели
+Концентрированный подъём на бицепс|Гантель, диван|db1|Concentration_Curls
+Подъём гантели с супинацией|Гантель|db1|Dumbbell_Alternate_Bicep_Curl||поднимая, разворачивай ладонь к себе
+Подъём гантелей сидя|Две гантели, диван|db2|Seated_Dumbbell_Curl
+Подъём гантелей обратным хватом|Две гантели|db2|Standing_Dumbbell_Reverse_Curl
+Подъём штанги обратным хватом|Прямой гриф|bar|Reverse_Barbell_Curl
+Сгибание одной руки с упором локтя в бедро|Гантель|db1|Concentration_Curls
+Изометрическое удержание на бицепс|Две гантели|db2|Dumbbell_Bicep_Curl||держи, согнув локти под прямым углом|3×20–40 с
+Подтягивания обратным хватом|Турник|pull|Chin-Up
+#Трицепс|3×8–12|Обратные отжимания от дивана делай осторожно. Если плечам неприятно, лучше убрать.
+Французский жим с W-грифом лёжа на полу|W-гриф|ez|EZ-Bar_Skullcrusher||на фото скамья, ты ложишься на пол
+Французский жим с гантелями|Две гантели|db2|Lying_Dumbbell_Tricep_Extension||на фото скамья, можно на полу
+Разгибание гантели из-за головы двумя руками|Гантель|db1|Standing_Dumbbell_Triceps_Extension
+Разгибание одной руки из-за головы|Гантель|db1|Dumbbell_One-Arm_Triceps_Extension
+Разгибание руки в наклоне|Гантель|db1|Tricep_Dumbbell_Kickback
+Жим узким хватом лёжа на полу|Прямой гриф|bar|Close-Grip_Barbell_Bench_Press||на фото скамья, ты ложишься на пол
+Отжимания узким хватом|Свой вес|none|Push-Ups_-_Close_Triceps_Position
+Алмазные отжимания|Свой вес|none|Push-Ups_-_Close_Triceps_Position||большие и указательные пальцы сложи ромбом
+Отжимания с ногами на диване узким хватом|Диван|none|Push-Ups_With_Feet_Elevated||руки ставь уже, чем на фото
+Разгибание рук с W-грифом из-за головы|W-гриф|ez|Standing_Overhead_Barbell_Triceps_Extension
+Разгибание рук с гирей из-за головы|Гиря|kb|Standing_Dumbbell_Triceps_Extension||на фото гантель
+Обратные отжимания от дивана|Диван|none|Bench_Dips
+Пуловер с акцентом на трицепс|Гантель|db1|Bent-Arm_Dumbbell_Pullover||на фото скамья
+#Плечи|3×8–12|Передняя часть плеча: жимы и подъёмы перед собой. Средняя: махи в стороны. Задняя: разведения в наклоне и обратные махи.
+Жим штанги стоя|Прямой гриф|bar|Standing_Military_Press
+Жим W-грифа стоя|W-гриф|ez|Standing_Military_Press||на фото прямой гриф
+Жим гантелей стоя|Две гантели|db2|Standing_Dumbbell_Press
+Жим гантелей сидя|Две гантели, диван|db2|Dumbbell_Shoulder_Press
+Жим гири одной рукой|Гиря|kb|One-Arm_Kettlebell_Military_Press_To_The_Side
+Махи гантелями в стороны|Две гантели|db2|Side_Lateral_Raise|||3×12–15
+Махи одной рукой в сторону|Гантель|db1|One-Arm_Side_Laterals|||3×12–15
+Махи гантелями перед собой|Две гантели|db2|Front_Two-Dumbbell_Raise|||3×12–15
+Подъём блина перед собой|Блин|none|Front_Plate_Raise|||3×12–15
+Разведение гантелей в наклоне|Две гантели|db2|Bent_Over_Dumbbell_Rear_Delt_Raise_With_Head_On_Bench||на фото голова упёрта в скамью, можно в спинку дивана|3×12–15
+Разведение гантелей сидя в наклоне|Две гантели|db2|Seated_Bent-Over_Rear_Delt_Raise|||3×12–15
+Тяга штанги к подбородку|Прямой гриф|bar|Upright_Barbell_Row
+Тяга W-грифа к подбородку|W-гриф|ez|Upright_Barbell_Row||на фото прямой гриф
+Тяга гири к подбородку|Гиря|kb|Kettlebell_Sumo_High_Pull||на фото ещё и с приседом
+Обратные махи одной рукой|Гантель|db1|Dumbbell_Lying_One-Arm_Rear_Lateral_Raise||на фото скамья|3×12–15
+Y-подъёмы рук в наклоне|Лёгкие гантели|db2|Dumbbell_Scaption||на фото стоя, а ты наклонись вперёд|3×12–15
+Шраги|Штанга, гантели или гиря||Barbell_Shrug
+#Ноги|3×8–12|Для задней части бедра: румынская тяга и сгибания ног с гантелью. Для передней: приседания и болгарские выпады.
+Приседания со штангой|Прямой гриф|bar|Barbell_Squat|l
+Приседания с W-грифом|W-гриф|ez|Front_Barbell_Squat|l|на фото прямой гриф
+Приседания с гирей у груди|Гиря|kb|Goblet_Squat
+Приседания с гантелями|Две гантели|db2|Dumbbell_Squat
+Болгарские выпады|Две гантели, диван|db2|Split_Squat_with_Dumbbells
+Выпады вперёд|Две гантели|db2|Dumbbell_Lunges
+Выпады назад|Две гантели|db2|Dumbbell_Rear_Lunge
+Выпады в сторону|Две гантели|db2|Barbell_Side_Split_Squat||на фото штанга, у тебя гантели в руках
+Выпады с гирей|Гиря|kb|Lunge_Pass_Through||на фото гирю ещё и передают под ногой, это не обязательно
+Приседания сумо|Гиря или гантель|kb|Plie_Dumbbell_Squat||на фото гантель
+Румынская тяга|Прямой гриф|bar|Romanian_Deadlift|l
+Становая тяга сумо|Прямой гриф|bar|Sumo_Deadlift|l
+Ягодичный мост|Прямой гриф|bar|Barbell_Glute_Bridge
+Ягодичный мост одной ногой|Свой вес или гантель|db1|Single_Leg_Glute_Bridge
+Подъём таза с опорой на диван|Прямой гриф, диван|bar|Barbell_Hip_Thrust
+Сгибание ног лёжа на животе|Гантель между стопами|db1|Lying_Leg_Curls||на фото тренажёр, у тебя гантель между стопами
+Подъём на носки стоя|Две гантели|db2|Standing_Dumbbell_Calf_Raise|||3×12–20
+Подъём на носки с гирей|Гиря|kb|Standing_Dumbbell_Calf_Raise||на фото гантели|3×12–20
+Подъём на носки на одной ноге|Гантель|db1|Standing_Dumbbell_Calf_Raise||на фото на двух ногах|3×12–20
+Приседания с паузой|Штанга или гиря|bar|Barbell_Full_Squat|l|внизу задержись на 1–2 секунды
+Приседания с узкой постановкой ног|Две гантели|db2|Narrow_Stance_Squats||на фото штанга
+Приседания с пятками на возвышении|Две гантели|db2|Dumbbell_Squat||под пятки подложи блины
+#Пресс|3×12–15|Здесь только упражнения с дополнительным весом.
+Скручивания с блином на груди|Блин|none|Weighted_Crunches||на фото мяч вместо блина
+Скручивания с гантелью на груди|Гантель|db1|Weighted_Crunches||на фото мяч вместо гантели
+Полные подъёмы корпуса с блином|Блин|none|Sit-Up|l|на фото без веса
+Подъём корпуса на диване с весом|Блин, диван|none|Press_Sit-Up|l|на фото наклонная скамья и штанга
+Русские скручивания с блином|Блин|none|Plate_Twist|l
+Русские скручивания с гирей|Гиря|kb|Russian_Twist|l|на фото без гири
+Подъём ног лёжа с гантелью между стопами|Гантель|db1|Flat_Bench_Lying_Leg_Raise|l|на фото без гантели
+Обратные скручивания с дополнительным весом|Блин|none|Reverse_Crunch||на фото без веса
+Боковые наклоны с гантелью|Гантель|db1|Dumbbell_Side_Bend|l
+Боковые наклоны с гирей|Гиря|kb|Dumbbell_Side_Bend|l|на фото гантель
+Боковые наклоны со штангой|Прямой гриф|bar|Barbell_Side_Bend|l
+Планка с блином на спине|Блин|none|Plank||на фото без блина|3×30–60 с
+Боковая планка с дополнительным весом|Блин|none|Side_Bridge||на фото без веса|3×20–40 с
+Удержание веса ногами в положении лёжа|Гантель|db1|Flat_Bench_Lying_Leg_Raise|l|на фото подъём ног, а ты держи их на весу|3×20–40 с
+Подъём коленей в висе с дополнительным весом|Турник, вес|pull|Hanging_Leg_Raise||на фото без веса`.split("\n")) { const x = l.split("|"); if (l[0] == "#") { g = x[0].slice(1); d = x[1]; CNOTE[g] = x[2]; CAT[g] = []; } else CAT[g].push({ name: x[0], eq: x[1], gear: x[2], ph: x[3], low: x[4] == "l", tip: x[5] || "", scheme: x[6] || d }); } }
+const cph = (e, i = 0) => `${CPH}${e.ph}/${i}.jpg`;
+const catBy = n => Object.values(CAT).flat().find(e => e.name == n);
+const catKey = () => "wt_cat_" + user.uid;
+const picked = () => { const l = ls.get(catKey(), []); return Array.isArray(l) ? l.filter(catBy) : []; };
+const inProg = n => Object.keys(S.prog || {}).filter(w => S.prog[w].some(e => e.name == n));
+const catBar = () => { const n = picked().length; return n ? `<button class="cta" data-a="catadd">Добавить в тренировку: ${n}</button>` : ""; };
+const catCard = (e, p = picked()) => { const w = inProg(e.name), on = p.includes(e.name); return `<div class="r cx"><button class="exb" data-a="catex" data-v="${esc(e.name)}">${img(cph(e), "th")}<span style="min-width:0"><b>${esc(e.name)}</b><br><span class="m">${esc(e.eq)}</span>${e.low ? '<br><span class="m o">нагружает поясницу</span>' : ""}${w.length ? `<br><span class="m">уже есть: ${esc(w.join(", "))}</span>` : ""}</span></button><button class="ck ${on ? "on" : ""}" data-a="catpick" data-v="${esc(e.name)}" aria-pressed="${on}" aria-label="Выбрать: ${esc(e.name)}">${on ? "✓" : "+"}</button></div>`; };
+
 function demoApi() {
   const I = {"squat": "https://martovskyii.github.io/tracker/%D0%BF%D1%80%D0%B8%D1%81%D0%B5%D0%B4%20%D0%B2%20%D1%81%D0%BC%D0%B8%D1%82%D0%B5.png", "legpress": "https://martovskyii.github.io/tracker/%D0%B6%D0%B8%D0%BC%20%D0%BF%D0%BB%D0%B0%D1%82%D1%84%D0%BE%D1%80%D0%BC%D1%8B.jpeg", "legcurl": "https://martovskyii.github.io/tracker/%D0%A1%D0%B3%D0%B8%D0%B1%D0%B0%D0%BD%D0%B8%D0%B5%20%D0%BD%D0%BE%D0%B3%20%D1%81%D0%B8%D0%B4%D1%8F.jpg", "legext": "https://martovskyii.github.io/tracker/%D0%A0%D0%B0%D0%B7%D0%B3%D0%B8%D0%B1%20%D1%81%D0%B8%D0%B4%D1%8F%20%D0%B2%20%D1%82%D1%80%D0%B5%D0%BD%D0%B0%D0%B6%D0%B5%CC%88%D1%80%D0%B5.jpg", "pulldown": "https://martovskyii.github.io/tracker/%D1%82%D1%8F%D0%B3%D0%B0%20%D0%B2%D0%B5%D1%80%D1%85%D0%BD%D0%B5%D0%B3%D0%BE%20%D0%B1%D0%BB%D0%BE%D0%BA%D0%B0.jpg", "dbpress": "https://martovskyii.github.io/tracker/%D0%B6%D0%B8%D0%BC%20%D0%B3%D0%B0%D0%BD%D1%82%D0%B5%D0%BB%D0%B5%D0%B8%CC%86%20%D1%81%D0%B8%D0%B4%D1%8F.jpg", "fly": "https://martovskyii.github.io/tracker/%D0%B1%D0%B0%D0%B1%D0%BE%D1%87%D0%BA%D0%B0.jpeg", "curl": "https://martovskyii.github.io/tracker/%D0%A1%D0%B3%D0%B8%D0%B1%D0%B0%D0%BD%D0%B8%D0%B5%20%D0%B3%D0%B0%D0%BD%D1%82%D0%B5%D0%BB%D0%B5%D0%B8%CC%86%20%D1%81%D1%82%D0%BE%D1%8F.jpg", "bridge": "https://martovskyii.github.io/tracker/%D0%AF%D0%B3%D0%BE%D0%B4%D0%B8%D1%87%D0%BD%D1%8B%D0%B8%CC%86%20%D0%BC%D0%BE%D1%81%D1%82%D0%B8%D0%BA.jpg", "rdl": "https://martovskyii.github.io/tracker/%D1%80%D1%83%D0%BC%D1%8B%D0%BD%D1%81%D0%BA%D0%B0%D1%8F%20%D1%82%D1%8F%D0%B3%D0%B0.jpg", "lunge": "https://martovskyii.github.io/tracker/%D0%B2%D1%8B%D0%BF%D0%B0%D0%B4%D1%8B%20%D0%B2%20%D1%81%D0%BC%D0%B8%D1%82%D0%B5.jpg"}, X = (name, scheme, w, step, img, note = "") => ({ name, scheme, w, step, img, note });
   const P = {
