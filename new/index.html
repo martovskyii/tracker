@@ -297,7 +297,7 @@ function loadCard(e, w) {
 const unit = e => ({ bar: "кг вместе с грифом", ez: "кг вместе с грифом", db2: "кг каждая гантель", db1: "кг вместе с грифом", pull: "кг сверху своего веса" }[gearOf(e)] || "килограммов");
 
 // ---------- шаблоны ----------
-const face = () => isAdmin() ? '<img class="face" src="gorilla.jpg" alt="">' : "";
+const face = () => isAdmin() ? '<img class="face" src="gorilla-orange.jpg" alt="">' : "";
 const av = () => `<button class="av" data-a="go" data-v="profile" aria-label="Профиль">${face() || esc((S.nick || "?")[0].toUpperCase())}</button>`;
 const hdr = (t, sub = "") => `<div class="ln"><div><h1 class="mid">${t}</h1>${sub ? `<p class="m">${sub}</p>` : ""}</div><span class="hr">${netTag()}${av()}</span></div>`;
 const img = (u, c = "th", st = "") => u ? `<img class="${c}" style="${st}" src="${esc(u)}" alt="" loading="lazy" onerror="this.remove()">` : "";
