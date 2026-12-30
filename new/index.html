@@ -192,6 +192,31 @@ const allEx = () => Object.values(S.prog).flat();
 const names = n => { const e = allEx().find(x => x.name == n || (x.aka || []).includes(n)); return e ? [e.name, ...(e.aka || [])] : [n]; };
 function hist(n) { const ns = names(n), o = []; for (const h of S.hist) { const i = (h.items || []).find(i => ns.includes(i.ex) && i.sets?.length); if (i) o.push({ id: h.id, d: h.date, sets: i.sets }); } return o; }
 const best = x => Math.max(...x.sets.map(s => s.weight || 0)), bestR = x => Math.max(...x.sets.map(s => s.reps || 0));
+// Гравитрон: вес помогает, поэтому меньше - лучше. «Тяга верхнего блока / гравитрон» - обычная тяга
+const assist = n => /гравитрон/i.test(n) && !/тяг|блок/i.test(n);
+const top = (n, x) => { const w = x.sets.map(s => s.weight || 0).filter(w => w > 0); return assist(n) && w.length ? Math.min(...w) : best(x); };
+// Расчётный максимум на один раз (формула Эпли). После 12 повторов формула врёт, такие подходы не берём
+const est = s => s.weight > 0 && s.reps > 0 && s.reps <= 12 ? s.reps == 1 ? s.weight : s.weight * (1 + s.reps / 30) : 0;
+const past = (n, id) => hist(n).filter(x => x.id != id).flatMap(x => x.sets).filter(s => s.reps > 0);
+// лучший подход: сначала вес, при равном весе - повторы
+const peak = (n, l) => l.filter(s => s.reps > 0 && (!assist(n) || s.weight > 0)).sort((a, b) => ((b.weight || 0) - (a.weight || 0)) * (assist(n) ? -1 : 1) || b.reps - a.reps)[0];
+const setText = s => s.weight ? `${f(s.weight)} кг × ${s.reps}` : pl(s.reps, "повтор", "повтора", "повторов");
+function record(n, now, old) {
+  const a = peak(n, now), b = peak(n, old); if (!a || !b) return "";
+  const aw = a.weight || 0, bw = b.weight || 0;
+  if (assist(n) ? aw < bw : aw > bw) return `рекорд ${f(aw)} кг`;
+  if (aw == bw && a.reps > b.reps) return `рекорд ${setText(a)}`;
+  if (assist(n)) return "";
+  const e = Math.max(...old.map(est)), t = now.filter(s => est(s) > e + .01).sort((x, y) => est(y) - est(x))[0];
+  return e && t ? `рекорд силы ${setText(t)}` : "";
+}
+// Похоже на опечатку: вес далеко за пределами последних пяти тренировок и уже сделанных сегодня подходов
+function odd(n, w, skip) {
+  const l = [...hist(n).slice(0, 5).flatMap(x => x.sets), ...log(n).filter((_, i) => i !== skip)].map(s => s.weight).filter(x => x > 0);
+  if (!l.length || !(w > 0)) return null;
+  const lo = Math.min(...l), hi = Math.max(...l);
+  return (w > hi * 1.5 && w - hi >= 10) || (w < lo * .5 && lo - w >= 5) ? [lo, hi] : null;
+}
 const monday = () => { const d = new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return iso(d); };
 const week = () => real().filter(h => h.date >= monday() && h.date <= today()).length;
 const lastDay = w => real().find(h => h.workout == w)?.date;
@@ -359,7 +384,7 @@ const R = {
     return `<div class="col a"><div class="ln"><span class="m">${WD[n.getDay()]}, ${dt(today())}</span><span class="hr">${netTag()}${av()}</span></div>${d ? title(d) : title("Пусто")}${d && sub(d) ? `<p style="margin-bottom:4px">${esc(sub(d))}</p>` : ""}
     <p class="m">${c ? `Не закончена от ${dt(c.session.date)}. Готово: ${podh(total())}.` : d ? `${pl(p.length, "упражнение", "упражнения", "упражнений")}. Последний раз: ${ago(lastDay(d))}.` : "Добавь первую тренировку в программу."}</p>
     ${c ? `<button class="cta" data-a="resume" style="margin-top:22px">Продолжить</button><button class="gh w" style="margin-top:8px" data-a="drop">Удалить черновик</button>` : `<button class="cta" data-a="${d ? "start" : "go"}" data-v="program" style="margin-top:22px">${d ? "Поехали" : "Открыть программу"}</button>${Object.keys(S.prog).length > 1 ? `<h2>Другая тренировка</h2>${Object.keys(S.prog).filter(x => x != d).map(x => `<button class="r" data-a="day" data-v="${esc(x)}"><span><b>${esc(x)}</b>${sub(x) ? `<br><span class="m">${esc(sub(x))}</span>` : ""}</span><span class="m">${ago(lastDay(x))}</span></button>`).join("")}` : ""}`}
-    ${wide() && p.length ? `<h2>Что сегодня делаем</h2>${p.map(e => { const t = hist(e.name)[0]; return `<div class="r">${img(pic(e), "th", "width:56px;height:56px;border-radius:14px")}<span style="flex:1"><b>${esc(e.name)}</b><br><span class="m">${esc(e.scheme)}</span></span><span class="m">${t ? best(t) ? f(best(t)) + " кг" : pl(bestR(t), "повтор", "повтора", "повторов") : "впервые"}</span></div>`; }).join("")}` : ""}</div><div class="col b">
+    ${wide() && p.length ? `<h2>Что сегодня делаем</h2>${p.map(e => { const t = hist(e.name)[0]; return `<div class="r">${img(pic(e), "th", "width:56px;height:56px;border-radius:14px")}<span style="flex:1"><b>${esc(e.name)}</b><br><span class="m">${esc(e.scheme)}</span></span><span class="m">${t ? best(t) ? f(top(e.name, t)) + " кг" : pl(bestR(t), "повтор", "повтора", "повторов") : "впервые"}</span></div>`; }).join("")}` : ""}</div><div class="col b">
     <h2>Эта неделя</h2><div class="ln" style="margin-bottom:10px"><span>${week()} из ${S.set.goal} тренировок</span><span class="m">${week() >= S.set.goal ? "цель закрыта" : "осталось " + (S.set.goal - week())}</span></div>${goal()}
     ${real()[0] ? `<h2>Последняя тренировка</h2>${sesRow(real()[0], 1)}` : ""}
     <h2>Вес тела</h2><div class="ln"><span>${b ? `<span class="mid">${f(S.body[b].weight)}</span> <span class="m">кг, ${dt(b)}</span>` : '<span class="m">Ещё не записан</span>'}</span><button class="gh sm" data-a="body">Записать</button></div>${wide() && b ? `<div style="margin-top:18px">${chart(bodyDates().filter(k => S.body[k].weight != null).map(k => [k, S.body[k].weight]), "кг", false)}</div>` : ""}</div>`;
@@ -377,10 +402,10 @@ const R = {
     ${c.edit != null ? `<div class="two" style="margin:14px 0 8px"><button class="gh" data-a="delset" style="color:var(--bad)">Удалить</button><button class="gh" data-a="noedit">Отмена</button></div>` : W ? "" : `<div class="prev">${p ? `<span class="m">Прошлый раз, ${dt(last.d)}</span><div>${chips(p)}</div>` : '<span class="m">Это упражнение ещё не делали</span>'}</div>`}
     ${c.edit != null ? '<button class="cta" data-a="done">Сохранить изменения</button>' : `<div class="fin"><button class="gh" data-a="less" ${c.r > 1 ? "" : "disabled"}>Вышло меньше</button><button class="cta" data-a="done">Подход готов</button></div>`}${W ? '<p class="keys m"><kbd>↑</kbd><kbd>↓</kbd> вес <kbd>←</kbd><kbd>→</kbd> повторы <kbd>Enter</kbd> готово</p>' : ""}`;
     if (!W) return main;
-    const all = hist(e.name), rec = all.length ? Math.max(...all.map(best)) : 0;
+    const old = past(e.name), rec = peak(e.name, old), mx = assist(e.name) ? 0 : Math.max(0, ...old.map(est));
     return col("l", `<h2 class="mid">${esc(c.session.workout)}</h2>${l.map(x => `<button class="r ${x == e ? "on" : ""}" data-a="jump" data-v="${esc(x.name)}"><span style="flex:1;min-width:0"><b>${esc(x.name)}</b><span class="pips">${Array.from({ length: Math.max(plan(x), log(x.name).length) }, (_, i) => `<i class="${log(x.name)[i] ? "d" : ""}"></i>`).join("")}</span></span></button>`).join("")}`)
       + col("mn", main)
-      + col("i", `${img(pic(e), "ph")}${hasVideo(e) ? '<button class="gh w" data-a="video">Смотреть видео</button>' : ""}<h2>Прошлый раз</h2>${p ? `<p class="m">${dt(last.d)}</p><div class="prev">${`<div>${chips(p)}</div>`}</div>` : '<p class="m">Это упражнение ещё не делали</p>'}${rec ? `<h2>Рекорд</h2><p class="mid o">${f(rec)} кг</p>` : ""}<h2>Заметка</h2><p style="white-space:pre-line;overflow-wrap:anywhere">${note ? esc(note) : '<span class="m">Настройка тренажёра, техника</span>'}</p><button class="gh sm" style="margin-top:12px" data-a="info">${note ? "Изменить" : "Добавить"}</button>`);
+      + col("i", `${img(pic(e), "ph")}${hasVideo(e) ? '<button class="gh w" data-a="video">Смотреть видео</button>' : ""}<h2>Прошлый раз</h2>${p ? `<p class="m">${dt(last.d)}</p><div class="prev">${`<div>${chips(p)}</div>`}</div>` : '<p class="m">Это упражнение ещё не делали</p>'}${rec ? `<h2>Рекорд</h2><p class="mid o">${setText(rec)}</p>${mx ? `<p class="m">Расчётный максимум на один раз: ${f(Math.round(mx))} кг</p>` : ""}` : ""}<h2>Заметка</h2><p style="white-space:pre-line;overflow-wrap:anywhere">${note ? esc(note) : '<span class="m">Настройка тренажёра, техника</span>'}</p><button class="gh sm" style="margin-top:12px" data-a="info">${note ? "Изменить" : "Добавить"}</button>`);
   },
   rest: () => {
     const c = S.cur, e = ex(), k = log(e.name).length;
@@ -389,7 +414,7 @@ const R = {
   done: () => {
     const s = S.fin, p = real().find(h => h.workout == s.workout && h.id != s.id), d = p ? Math.round(ton(s) - ton(p)) : 0;
     return `<div class="col a"><span class="m">${esc(s.workout)}, ${s.queued ? "сохранено на телефоне, отправится с интернетом" : "тренировка сохранена"}</span><h1 class="big" style="margin:12px 0 8px">${ru(ton(s))} кг</h1><p class="m">Поднято за ${podh(sets(s).length)}${p ? d ? `. На ${ru(Math.abs(d))} кг ${d > 0 ? "больше" : "меньше"}, чем ${dt(p.date)}` : `. Столько же, сколько ${dt(p.date)}` : ""}.</p>
-    </div><div class="col b"><div style="margin-top:26px">${s.items.map(i => { const o = hist(i.ex).filter(x => x.id != s.id), b = best(i), m = o.length ? Math.max(...o.map(best)) : null; return `<div class="r"><b>${esc(i.ex)}</b><span>${m != null && b > m ? `<b class="o">рекорд ${f(b)} кг</b>` : `<span class="m">${b ? f(b) + " кг" : pl(bestR(i), "повтор", "повтора", "повторов")}</span>`}</span></div>`; }).join("")}</div>
+    </div><div class="col b"><div style="margin-top:26px">${s.items.map(i => { const b = top(i.ex, i), t = record(i.ex, i.sets, past(i.ex, s.id)); return `<div class="r"><b>${esc(i.ex)}</b><span>${t ? `<b class="o">${t}</b>` : `<span class="m">${b ? f(b) + " кг" : pl(bestR(i), "повтор", "повтора", "повторов")}</span>`}</span></div>`; }).join("")}</div>
     </div><div class="col c"><h2>Неделя</h2><p style="margin-bottom:10px">${week()} из ${S.set.goal} тренировок${week() >= S.set.goal ? ", цель закрыта" : ""}</p>${goal()}<div class="sp"></div><button class="cta" data-a="go" data-v="home" style="margin-top:26px">На главную</button></div>`;
   },
   history: () => {
@@ -401,10 +426,10 @@ const R = {
   progress: () => {
     let h = hdr("Прогресс", "Рабочие веса по упражнениям") + '<div style="height:18px"></div>';
     const l = exAll(); if (!l.length) return h + '<p class="m">График появится после первой тренировки.</p>';
-    const n = l.some(x => x.name == S.ex) ? S.ex : l[0].name, a = hist(n), kg = a.some(x => best(x) > 0), fn = kg ? best : bestR, u = kg ? "кг" : "повторов", z = a.length ? fn(a[0]) - fn(a.at(-1)) : 0;
-    h += `<div class="col a">${wide() ? `<h2 class="mid">${esc(n)}</h2>` : ""}<button class="ln exs" data-a="exs" style="width:100%;text-align:left"><b style="font-size:21px">${esc(n)}</b><span class="o" style="font-weight:600;flex:none">Выбрать</span></button><p style="margin:8px 0 18px"><span class="big">${f(fn(a[0]))}</span> <span class="m">${u}${a.length > 1 ? `, ${z >= 0 ? "+" : "−"}${f(Math.abs(z))} с ${dt(a.at(-1).d)}` : ""}</span>${a[1] ? `<br><span class="m">Прошлый раз: ${f(fn(a[1]))} ${u}, ${dt(a[1].d)}</span>` : ""}</p>${chart(a.map(x => [x.d, fn(x)]).reverse(), u)}</div>`;
+    const n = l.some(x => x.name == S.ex) ? S.ex : l[0].name, a = hist(n), kg = a.some(x => best(x) > 0), fn = kg ? x => top(n, x) : bestR, old = past(n), rec = peak(n, old), mx = assist(n) ? 0 : Math.max(0, ...old.map(est)), u = kg ? "кг" : "повторов", z = a.length ? fn(a[0]) - fn(a.at(-1)) : 0;
+    h += `<div class="col a">${wide() ? `<h2 class="mid">${esc(n)}</h2>` : ""}<button class="ln exs" data-a="exs" style="width:100%;text-align:left"><b style="font-size:21px">${esc(n)}</b><span class="o" style="font-weight:600;flex:none">Выбрать</span></button><p style="margin:8px 0 18px"><span class="big">${f(fn(a[0]))}</span> <span class="m">${u}${a.length > 1 ? `, ${z >= 0 ? "+" : "−"}${f(Math.abs(z))} с ${dt(a.at(-1).d)}` : ""}</span>${a[1] ? `<br><span class="m">Прошлый раз: ${f(fn(a[1]))} ${u}, ${dt(a[1].d)}</span>` : ""}${rec ? `<br><span class="m">Рекорд: <b class="o">${setText(rec)}</b>${mx ? `, расчётный максимум ${f(Math.round(mx))} кг` : ""}</span>` : ""}${assist(n) ? '<br><span class="m">Вес здесь помогает: чем меньше, тем лучше</span>' : ""}</p>${chart(a.map(x => [x.d, fn(x)]).reverse(), u)}</div>`;
     const by = {}; l.forEach(x => (by[x.w] ??= []).push(x));
-    return h + col("b", Object.entries(by).map(([w, q]) => `<h2>${esc(w)}</h2>${q.map(x => { const t = hist(x.name), k = t.some(y => best(y) > 0), g = k ? best : bestR, v = t[1] ? g(t[0]) - g(t[1]) : 0; return `<button class="r ${wide() && x.name == n ? "on" : ""}" data-a="ex" data-v="${esc(x.name)}"><b>${esc(x.name)}</b><span>${f(g(t[0]))} ${k ? "кг" : "повт."}${v ? ` <b class="${v > 0 ? "o" : "m"}">${v > 0 ? "+" : "−"}${f(Math.abs(v))}</b>` : ""}${t[1] ? `<br><span class="m">было ${f(g(t[1]))}</span>` : ""}</span></button>`; }).join("")}`).join(""));
+    return h + col("b", Object.entries(by).map(([w, q]) => `<h2>${esc(w)}</h2>${q.map(x => { const t = hist(x.name), k = t.some(y => best(y) > 0), g = k ? y => top(x.name, y) : bestR, v = t[1] ? g(t[0]) - g(t[1]) : 0; return `<button class="r ${wide() && x.name == n ? "on" : ""}" data-a="ex" data-v="${esc(x.name)}"><b>${esc(x.name)}</b><span>${f(g(t[0]))} ${k ? "кг" : "повт."}${v ? ` <b class="${(k && assist(x.name) ? v < 0 : v > 0) ? "o" : "m"}">${v > 0 ? "+" : "−"}${f(Math.abs(v))}</b>` : ""}${t[1] ? `<br><span class="m">было ${f(g(t[1]))}</span>` : ""}</span></button>`; }).join("")}`).join(""));
   },
   measure: () => {
     const k = bodyDates(), q = S.part, t = MF.find(x => x[0] == q)[1], a = serie(q), v = a.at(-1), z = a.length > 1 ? v[1] - a[0][1] : 0, u = mu(q);
@@ -638,7 +663,9 @@ const A = {
   noedit: () => { prefill(); draw(1); },
   delset: () => { const n = ex().name, g = log(n), i = S.cur.edit, o = g[i], cur = S.cur; g.splice(i, 1); g.forEach((s, j) => s.setNo = j + 1); saveDraft(); prefill(); draw(1); toast("Подход удалён", () => { if (S.cur != cur) return; g.splice(i, 0, o); g.forEach((s, j) => s.setNo = j + 1); saveDraft(); prefill(); draw(1); }); },
   done: () => {
-    const c = S.cur, e = ex(), g = c.session.items[e.name] ??= [];
+    const c = S.cur, e = ex(), q = c.edit != null && log(e.name)[c.edit]?.weight === c.w ? null : odd(e.name, c.w, c.edit), sure = c.sure; c.sure = false;
+    if (q && !sure) return sheet(`<h2 style="margin:0">Точно ${f(c.w)} кг?</h2><p class="m" style="margin:8px 0 18px">${esc(e.name)}: в последних тренировках было ${q[0] == q[1] ? f(q[0]) : `от ${f(q[0])} до ${f(q[1])}`} кг.</p><button class="cta" data-a="type" data-v="w">Исправить вес</button><button class="gh w" style="margin-top:8px" data-a="sure">Да, всё верно</button>`);
+    const g = c.session.items[e.name] ??= [];
     if (c.edit != null) { g[c.edit] = { setNo: g[c.edit].setNo, weight: c.w, reps: c.r }; saveDraft(); prefill(); return draw(); }
     if (!audio) try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch { } // звук на iPhone включается только по нажатию
     audio?.resume?.();
@@ -651,6 +678,7 @@ const A = {
     }
     prefill(); saveDraft(); len = S.set.rest; end = Date.now() + len * 1e3; clearInterval(timer); timer = setInterval(tick, 200); go("rest");
   },
+  sure: () => { S.cur.sure = true; shut(); A.done(); },
   less: () => { const c = S.cur; sheet(`<h2 style="margin:0">Сколько повторов вышло?</h2><p class="m">${f(c.w)} кг, планировали ${c.r}</p><div class="pick">${Array.from({ length: Math.min(c.r - 1, 20) }, (_, i) => `<button data-a="lessok" data-v="${c.r - 1 - i}">${c.r - 1 - i}</button>`).join("")}</div>`); },
   lessok: v => { S.cur.r = +v; shut(); A.done(); },
   more: () => {
